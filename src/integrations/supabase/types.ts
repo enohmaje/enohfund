@@ -14,6 +14,51 @@ export type Database = {
   }
   public: {
     Tables: {
+      builder_applications: {
+        Row: {
+          country: string
+          created_at: string
+          email: string
+          id: string
+          linkedin_twitter: string | null
+          monthly_income: string | null
+          name: string
+          proof_of_work: string | null
+          status: string
+          what_building: string
+          what_would_build: string
+          why_funding: string
+        }
+        Insert: {
+          country: string
+          created_at?: string
+          email: string
+          id?: string
+          linkedin_twitter?: string | null
+          monthly_income?: string | null
+          name: string
+          proof_of_work?: string | null
+          status?: string
+          what_building: string
+          what_would_build: string
+          why_funding: string
+        }
+        Update: {
+          country?: string
+          created_at?: string
+          email?: string
+          id?: string
+          linkedin_twitter?: string | null
+          monthly_income?: string | null
+          name?: string
+          proof_of_work?: string | null
+          status?: string
+          what_building?: string
+          what_would_build?: string
+          why_funding?: string
+        }
+        Relationships: []
+      }
       email_subscribers: {
         Row: {
           created_at: string
@@ -29,6 +74,45 @@ export type Database = {
           created_at?: string
           email?: string
           id?: string
+        }
+        Relationships: []
+      }
+      funder_applications: {
+        Row: {
+          amount_interested: number
+          created_at: string
+          email: string
+          how_heard: string | null
+          id: string
+          linkedin: string | null
+          name: string
+          open_to_call: boolean
+          status: string
+          why_interested: string
+        }
+        Insert: {
+          amount_interested?: number
+          created_at?: string
+          email: string
+          how_heard?: string | null
+          id?: string
+          linkedin?: string | null
+          name: string
+          open_to_call?: boolean
+          status?: string
+          why_interested: string
+        }
+        Update: {
+          amount_interested?: number
+          created_at?: string
+          email?: string
+          how_heard?: string | null
+          id?: string
+          linkedin?: string | null
+          name?: string
+          open_to_call?: boolean
+          status?: string
+          why_interested?: string
         }
         Relationships: []
       }
