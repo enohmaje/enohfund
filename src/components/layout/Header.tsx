@@ -5,8 +5,8 @@ import { useState } from "react";
 
 const navLinks = [
   { name: "Home", path: "/" },
-  { name: "Fund", path: "/fund" },
-  { name: "Talk", path: "/talk" },
+  { name: "For Builders", path: "/apply/builder" },
+  { name: "For Funders", path: "/apply/funder" },
   { name: "Updates", path: "/updates" },
   { name: "About", path: "/about" },
 ];
@@ -42,7 +42,7 @@ export function Header() {
 
           <div className="hidden md:block">
             <Button asChild>
-              <Link to="/fund">Fund $1,000</Link>
+              <Link to="/apply/builder">Apply Now</Link>
             </Button>
           </div>
 
@@ -76,8 +76,8 @@ export function Header() {
             ))}
             <div className="pt-2 px-4">
               <Button asChild className="w-full">
-                <Link to="/fund" onClick={() => setMobileMenuOpen(false)}>
-                  Fund $1,000
+                <Link to="/apply/builder" onClick={() => setMobileMenuOpen(false)}>
+                  Apply Now
                 </Link>
               </Button>
             </div>
