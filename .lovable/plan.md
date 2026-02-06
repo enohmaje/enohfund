@@ -1,143 +1,180 @@
 
 
-# Homepage Enhancement Plan: Funding Options, Rounds & Transparency
+# Phase 1 Implementation Plan: Admin Setup & Core Features
 
 ## Overview
 
-Adding three new sections to the homepage that reduce decision friction for funders and build trust — without feeling like a sales pitch. These are "decision reducers" placed strategically within the existing page flow.
+This plan covers the immediate priorities you've outlined:
+1. Complete admin setup (sign up + role assignment)
+2. Add Updates management to admin dashboard
+3. Add Milestones management to admin dashboard  
+4. Calendly integration on Talk page
+5. Paystack payment integration for funding flow
 
 ---
 
-## Current vs. New Structure
+## Step 1: Complete Admin Setup
 
-**Current order:**
-1. Hero
-2. What Is (WhatIsSection)
-3. Why Talent-First (WhyTalentFirstSection)
-4. How It Works (HowItWorksSection)
-5. For Builders
-6. For Funders
-7. Social Proof
-8. CTA
+**Current Status:** The `user_roles` table exists but is empty. You need to sign up first.
 
-**New order (per your spec):**
-1. Hero
-2. What Is
-3. Why Talent-First
-4. How It Works (pooled rounds)
-5. **Funding Options** (3 cards) ← NEW
-6. **Builder Funding Rounds** ← NEW
-7. For Builders
-8. For Funders
-9. **Transparency & Tracking** ← NEW
-10. Social Proof
-11. CTA
+**Action Required (Your Part):**
+1. Navigate to `/auth`
+2. Click "Need an account? Sign up"
+3. Register with `dataanalystenoh@gmail.com`
+4. Let me know once complete
+
+**Action Required (My Part):**
+After you sign up, I'll insert your user ID into the `user_roles` table with the `admin` role using a database migration.
 
 ---
 
-## New Components
+## Step 2: Updates Management (Admin Dashboard)
 
-### 1. Funding Options Section
-**File:** `src/components/home/FundingOptionsSection.tsx`
+**New File:** `src/pages/admin/Updates.tsx`
 
-Three subtle cards showing funder choices:
+A full CRUD interface for managing updates shown on the `/updates` page.
 
-| Card | Title | Description |
-|------|-------|-------------|
-| 1 | 12 months · Return + interest | Principal returned with agreed interest after 12 months. |
-| 2 | 6 months · Return only | Principal returned without interest after 6 months. |
-| 3 | Pay-it-forward | Capital is recycled to fund future builders. |
+**Features:**
+- Table listing all updates (title, date, content preview)
+- Create new update button (opens modal/dialog)
+- Edit existing updates
+- Delete updates with confirmation
+- Form with title (text input) and content (textarea)
 
-**Design notes:**
-- Section title: "Funding Options"
-- Cards use existing `bg-card` styling with subtle borders
-- Small footer text: "All options are tracked transparently per contribution."
-- Clean, minimal — no bold "interest" language
+**UI Pattern:** Will match existing admin pages (Builders/Funders) with Card, Table, Dialog components.
 
----
+**Navigation Update:** Add "Updates" link to AdminLayout sidebar with `FileText` icon.
 
-### 2. Builder Funding Rounds Section
-**File:** `src/components/home/BuilderRoundsSection.tsx`
-
-Simple text section explaining allocation scale.
-
-**Content:**
-- Title: "Builder Funding Rounds"
-- Body: "Builders receive capital through pooled funding rounds. Rather than $1,000 fragments, builders may be funded with $10,000–$20,000+ depending on readiness and round size. Larger allocations create momentum, not just survival."
-
-**Design notes:**
-- Light background (matches alternating pattern)
-- Centered text layout
-- No numbers overload — just facts
+**Route:** `/admin/updates`
 
 ---
 
-### 3. Transparency & Tracking Section
-**File:** `src/components/home/TransparencySection.tsx`
+## Step 3: Milestones Management (Admin Dashboard)
 
-Factual bullet list of what gets tracked.
+**New File:** `src/pages/admin/Milestones.tsx`
 
-**Content:**
-- Title: "Transparency & Tracking"
-- Bullets:
-  - Funding rounds: target vs raised
-  - Builders funded per round
-  - Progress updates (monthly)
-  - Repayment status (where applicable)
-  - Learnings and outcomes
-- Footer: "We document progress openly — including what doesn't work."
+A CRUD interface with visual status tracking.
 
-**Design notes:**
-- Placed after For Funders, before Social Proof
-- Simple list format (intentionally "boring" = trustworthy)
-- Uses check or bullet icons
+**Features:**
+- Table/list view showing all milestones with status badges
+- Create new milestone (title + status)
+- Edit milestone title and status
+- Delete milestone with confirmation
+- Status options: `planned` | `in_progress` | `done`
+- Visual status badges:
+  - Planned: Gray/secondary badge
+  - In Progress: Amber badge
+  - Done: Primary/green badge
+
+**Navigation Update:** Add "Milestones" link to AdminLayout sidebar with `Target` icon.
+
+**Route:** `/admin/milestones`
 
 ---
 
-## Technical Details
+## Step 4: Calendly Integration (Talk Page)
 
-### Files to Create
+**Modified File:** `src/pages/Talk.tsx`
+
+Replace the placeholder "Calendly widget will be embedded here" with an actual Calendly inline embed.
+
+**Implementation:**
+- Use Calendly's inline embed widget (script-based)
+- Add `useEffect` to load Calendly script dynamically
+- Replace placeholder div with Calendly inline widget container
+- Styling to match the card design
+
+**Required from You:**
+Your Calendly scheduling link (e.g., `https://calendly.com/your-username/15min`)
+
+---
+
+## Step 5: Paystack Payment Integration
+
+**Overview:** Enable $1,000 funding contributions via Paystack.
+
+**Components:**
+1. **Edge Function:** `supabase/functions/paystack-initialize/index.ts`
+   - Initialize payment with Paystack API
+   - Create pending payment record in database
+   
+2. **Edge Function:** `supabase/functions/paystack-webhook/index.ts`
+   - Handle Paystack webhooks (payment success/failure)
+   - Update payment status in database
+   - Create supporter record on success
+
+3. **Frontend Updates:**
+   - Update ApplyFunder page or create dedicated Fund page
+   - Add "Contribute $1,000" button that triggers Paystack popup
+   - Handle success/failure redirects
+
+**Required from You:**
+- Paystack Secret Key (will need to be added as a secret)
+- Paystack Public Key (for frontend)
+
+**Database:** Already has `payments` and `supporters` tables with correct structure.
+
+---
+
+## Files to Create
 
 | File | Purpose |
 |------|---------|
-| `src/components/home/FundingOptionsSection.tsx` | 3 funding option cards |
-| `src/components/home/BuilderRoundsSection.tsx` | Funding rounds explanation |
-| `src/components/home/TransparencySection.tsx` | Tracking bullet list |
+| `src/pages/admin/Updates.tsx` | CRUD for updates |
+| `src/pages/admin/Milestones.tsx` | CRUD for milestones with status |
+| `supabase/functions/paystack-initialize/index.ts` | Initialize Paystack payment |
+| `supabase/functions/paystack-webhook/index.ts` | Handle Paystack callbacks |
 
-### File to Modify
+## Files to Modify
 
 | File | Change |
 |------|--------|
-| `src/pages/Home.tsx` | Import and add new sections in correct order |
+| `src/components/admin/AdminLayout.tsx` | Add Updates & Milestones nav items |
+| `src/App.tsx` | Add routes for new admin pages |
+| `src/pages/Talk.tsx` | Replace placeholder with Calendly embed |
 
-### Component Styling
+---
 
-All new components will:
-- Follow existing design patterns (DM Serif Display for headings, DM Sans for body)
-- Use the warm terracotta primary color (`text-primary`)
-- Maintain the alternating background pattern (white/cream)
-- Use `max-w-4xl mx-auto` container pattern like other sections
-- Apply `shadow-subtle` for cards
+## Technical Notes
 
-### Background Pattern
+### No Database Migrations Needed
+- `updates` table already exists with correct columns (id, title, content, created_at)
+- `milestones` table already exists with correct columns (id, title, status, created_at)
+- `payments` and `supporters` tables already exist for Paystack flow
+- RLS policies already allow admin full access
 
-To maintain visual rhythm:
-- **FundingOptionsSection:** White background (following HowItWorksSection's cream)
-- **BuilderRoundsSection:** Cream/secondary background (`bg-secondary/30`)
-- **TransparencySection:** White background (following ForFundersSection's cream)
+### Admin Layout Updates
+
+```text
+Current Nav:
+├── Overview
+├── Builders
+└── Funders
+
+Updated Nav:
+├── Overview
+├── Builders
+├── Funders
+├── Updates      ← NEW
+└── Milestones   ← NEW
+```
 
 ---
 
 ## Implementation Order
 
-1. Create `FundingOptionsSection.tsx` with 3 card layout
-2. Create `BuilderRoundsSection.tsx` with centered text
-3. Create `TransparencySection.tsx` with bullet list
-4. Update `Home.tsx` to import and render all sections in new order
+1. **First:** You sign up at `/auth`, then I assign admin role
+2. Create Updates management page
+3. Create Milestones management page
+4. Update AdminLayout and routes
+5. Integrate Calendly (need your link)
+6. Set up Paystack (need your API keys)
 
 ---
 
-## No Database Changes Required
+## Immediate Next Step
 
-This is purely a frontend update — no Supabase migrations needed.
+**Please sign up at `/auth` with your email (dataanalystenoh@gmail.com)**, then reply "I've signed up" and I'll:
+1. Grant you admin access
+2. Proceed with implementing the admin dashboard features
 
