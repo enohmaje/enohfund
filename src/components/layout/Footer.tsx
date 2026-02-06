@@ -20,9 +20,6 @@ export function Footer() {
               <Link to="/" className="text-sm text-muted-foreground hover:text-primary transition-colors">
                 Home
               </Link>
-              <Link to="/fund" className="text-sm text-muted-foreground hover:text-primary transition-colors">
-                Fund Ground Zero
-              </Link>
               <Link to="/talk" className="text-sm text-muted-foreground hover:text-primary transition-colors">
                 Talk to Enoh
               </Link>
