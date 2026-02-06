@@ -1,80 +1,143 @@
 
 
-# Enoh Fund MVP — Implementation Plan
+# Homepage Enhancement Plan: Funding Options, Rounds & Transparency
 
 ## Overview
-A mini-Kickstarter website for funding talent runway, featuring a public-facing site with fund collection, calendar booking, updates tracking, and a secure admin panel.
+
+Adding three new sections to the homepage that reduce decision friction for funders and build trust — without feeling like a sales pitch. These are "decision reducers" placed strategically within the existing page flow.
 
 ---
 
-## Pages & Features
+## Current vs. New Structure
 
-### 1. Home Page
-- **Hero Section**: Headline "Investing in people, not just ideas" with subheadline
-- **3 CTA Buttons**: "Fund $1,000", "Talk to Enoh", "Not now — get updates"
-- **Content Sections**: What it is, The Problem, The Solution, How it Works, Ground Zero, Transparency
-- **Footer**: Links to all pages + social/contact info
+**Current order:**
+1. Hero
+2. What Is (WhatIsSection)
+3. Why Talent-First (WhyTalentFirstSection)
+4. How It Works (HowItWorksSection)
+5. For Builders
+6. For Funders
+7. Social Proof
+8. CTA
 
-### 2. Fund Page
-- **Single $1,000 tier card** with description of what the contribution supports
-- **"Fund $1,000 Securely" button** → Paystack checkout integration
-- **Thank You page** after successful payment with confirmation message
-
-### 3. Talk Page
-- **Calendly embed** for booking 15-20 minute calls
-- **Question form**: Name, Email, Message, Interest level (Yes/Maybe/Not now)
-- Form submissions stored in database
-
-### 4. Updates Page
-- **Email signup section** at the top (stored in database)
-- **Updates feed**: Date, Title, Content, displayed chronologically
-- **Milestones tracker**: Visual progress with status badges (Planned/In Progress/Done)
-
-### 5. About/FAQ Page
-- **About section**: Explaining the fund's purpose
-- **Scope & Boundaries**: Clear disclaimers about non-investment nature
-- **Expandable FAQ accordion**: 6 key questions with answers
-
-### 6. Admin Dashboard (Protected)
-- **Email/password authentication** for secure access
-- **Post new Updates**: Title, content, publish date
-- **Manage Milestones**: Add/edit milestones with status
-- **View analytics**: Total supporters, total raised, latest update
+**New order (per your spec):**
+1. Hero
+2. What Is
+3. Why Talent-First
+4. How It Works (pooled rounds)
+5. **Funding Options** (3 cards) ← NEW
+6. **Builder Funding Rounds** ← NEW
+7. For Builders
+8. For Funders
+9. **Transparency & Tracking** ← NEW
+10. Social Proof
+11. CTA
 
 ---
 
-## Backend (Supabase Database)
+## New Components
 
-**Tables to create:**
-- `supporters` — name, email, amount, created_at
-- `payments` — supporter_id, amount, paystack_reference, status, created_at
-- `questions` — name, email, message, interested_in_funding, created_at
-- `email_subscribers` — email, created_at
-- `updates` — title, content, created_at
-- `milestones` — title, status, created_at
+### 1. Funding Options Section
+**File:** `src/components/home/FundingOptionsSection.tsx`
 
-**Security:** Row Level Security policies to protect data, admin-only access for posting
+Three subtle cards showing funder choices:
 
----
+| Card | Title | Description |
+|------|-------|-------------|
+| 1 | 12 months · Return + interest | Principal returned with agreed interest after 12 months. |
+| 2 | 6 months · Return only | Principal returned without interest after 6 months. |
+| 3 | Pay-it-forward | Capital is recycled to fund future builders. |
 
-## Integrations
-
-1. **Paystack** — Payment processing for $1,000 contributions
-2. **Calendly** — Embedded scheduling widget on Talk page
-
----
-
-## Analytics Dashboard (Admin)
-- Total number of supporters
-- Total amount raised
-- Latest update date
-- Quick stats visible on admin home
+**Design notes:**
+- Section title: "Funding Options"
+- Cards use existing `bg-card` styling with subtle borders
+- Small footer text: "All options are tracked transparently per contribution."
+- Clean, minimal — no bold "interest" language
 
 ---
 
-## Design
-- **Style**: Modern, minimal, warm aesthetic
-- **Typography**: Clean, readable fonts
-- **Layout**: Mobile-first responsive design
-- **Colors**: Warm, trust-inspiring palette
+### 2. Builder Funding Rounds Section
+**File:** `src/components/home/BuilderRoundsSection.tsx`
+
+Simple text section explaining allocation scale.
+
+**Content:**
+- Title: "Builder Funding Rounds"
+- Body: "Builders receive capital through pooled funding rounds. Rather than $1,000 fragments, builders may be funded with $10,000–$20,000+ depending on readiness and round size. Larger allocations create momentum, not just survival."
+
+**Design notes:**
+- Light background (matches alternating pattern)
+- Centered text layout
+- No numbers overload — just facts
+
+---
+
+### 3. Transparency & Tracking Section
+**File:** `src/components/home/TransparencySection.tsx`
+
+Factual bullet list of what gets tracked.
+
+**Content:**
+- Title: "Transparency & Tracking"
+- Bullets:
+  - Funding rounds: target vs raised
+  - Builders funded per round
+  - Progress updates (monthly)
+  - Repayment status (where applicable)
+  - Learnings and outcomes
+- Footer: "We document progress openly — including what doesn't work."
+
+**Design notes:**
+- Placed after For Funders, before Social Proof
+- Simple list format (intentionally "boring" = trustworthy)
+- Uses check or bullet icons
+
+---
+
+## Technical Details
+
+### Files to Create
+
+| File | Purpose |
+|------|---------|
+| `src/components/home/FundingOptionsSection.tsx` | 3 funding option cards |
+| `src/components/home/BuilderRoundsSection.tsx` | Funding rounds explanation |
+| `src/components/home/TransparencySection.tsx` | Tracking bullet list |
+
+### File to Modify
+
+| File | Change |
+|------|--------|
+| `src/pages/Home.tsx` | Import and add new sections in correct order |
+
+### Component Styling
+
+All new components will:
+- Follow existing design patterns (DM Serif Display for headings, DM Sans for body)
+- Use the warm terracotta primary color (`text-primary`)
+- Maintain the alternating background pattern (white/cream)
+- Use `max-w-4xl mx-auto` container pattern like other sections
+- Apply `shadow-subtle` for cards
+
+### Background Pattern
+
+To maintain visual rhythm:
+- **FundingOptionsSection:** White background (following HowItWorksSection's cream)
+- **BuilderRoundsSection:** Cream/secondary background (`bg-secondary/30`)
+- **TransparencySection:** White background (following ForFundersSection's cream)
+
+---
+
+## Implementation Order
+
+1. Create `FundingOptionsSection.tsx` with 3 card layout
+2. Create `BuilderRoundsSection.tsx` with centered text
+3. Create `TransparencySection.tsx` with bullet list
+4. Update `Home.tsx` to import and render all sections in new order
+
+---
+
+## No Database Changes Required
+
+This is purely a frontend update — no Supabase migrations needed.
 
