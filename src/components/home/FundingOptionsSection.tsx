@@ -25,7 +25,7 @@ export function FundingOptionsSection() {
           </h2>
           <div className="grid md:grid-cols-3 gap-6">
             {options.map((option) => (
-              <Card key={option.title} className="shadow-subtle">
+              <Card key={option.title} className="shadow-subtle transition-all duration-300 hover:shadow-card hover:-translate-y-1">
                 <CardContent className="p-6 text-center space-y-3">
                   <h3 className="text-lg font-medium text-foreground">
                     {option.title}
