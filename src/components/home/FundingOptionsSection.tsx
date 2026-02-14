@@ -4,11 +4,11 @@ export function FundingOptionsSection() {
   const options = [
     {
       title: "Return + interest",
-      description: "Principal returned with agreed interest after 12 months.",
+      description: "Principal returned with agreed interest.",
     },
     {
       title: "Return only",
-      description: "Principal returned without interest after 6 months.",
+      description: "Principal returned without interest.",
     },
     {
       title: "Pay-it-forward",
