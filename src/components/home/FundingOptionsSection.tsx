@@ -11,7 +11,7 @@ export function FundingOptionsSection() {
       description: "Principal returned without interest.",
     },
     {
-      title: "Pay-it-forward",
+      title: "Pay it forward",
       description: "Capital is recycled to fund future builders.",
     },
   ];
