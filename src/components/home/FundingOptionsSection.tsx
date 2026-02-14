@@ -3,11 +3,11 @@ import { Card, CardContent } from "@/components/ui/card";
 export function FundingOptionsSection() {
   const options = [
     {
-      title: "12 · Return + interest",
+      title: "Return + interest",
       description: "Principal returned with agreed interest after 12 months.",
     },
     {
-      title: "6 · Return only",
+      title: "Return only",
       description: "Principal returned without interest after 6 months.",
     },
     {
