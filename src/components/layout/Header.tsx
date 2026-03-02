@@ -5,6 +5,7 @@ import { useState } from "react";
 
 const navLinks = [
   { name: "Home", path: "/" },
+  { name: "Builders", path: "/builders" },
   { name: "For Builders", path: "/apply/builder" },
   { name: "For Funders", path: "/apply/funder" },
   { name: "Updates", path: "/updates" },

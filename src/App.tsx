@@ -12,6 +12,7 @@ import ThankYou from "./pages/ThankYou";
 import Talk from "./pages/Talk";
 import Updates from "./pages/Updates";
 import About from "./pages/About";
+import Builders from "./pages/Builders";
 import Auth from "./pages/Auth";
 import AdminDashboard from "./pages/admin/Dashboard";
 import AdminBuilders from "./pages/admin/Builders";
@@ -35,6 +36,7 @@ const App = () => (
             <Route path="/talk" element={<Talk />} />
             <Route path="/updates" element={<Updates />} />
             <Route path="/about" element={<About />} />
+            <Route path="/builders" element={<Builders />} />
             <Route path="/auth" element={<Auth />} />
             
             {/* Admin Routes */}
