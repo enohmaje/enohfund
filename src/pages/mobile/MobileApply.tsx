@@ -53,7 +53,7 @@ function BuilderForm() {
       toast({ title: 'Error', description: 'Please try again.', variant: 'destructive' });
     } else {
       navigate('/m?applied=true');
-      toast({ title: 'Application submitted!', description: 'We'll be in touch soon.' });
+      toast({ title: 'Application submitted!', description: "We'll be in touch soon." });
     }
   };
 
