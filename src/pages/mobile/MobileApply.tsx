@@ -20,7 +20,7 @@ export default function MobileApply() {
       </h1>
       <p className="text-sm text-muted-foreground mb-6">
         {isBuilder
-          ? 'Tell us about yourself and what you're building.'
+          ? "Tell us about yourself and what you're building."
           : 'Join a community backing exceptional talent.'}
       </p>
       {isBuilder ? <BuilderForm /> : <FunderForm />}
