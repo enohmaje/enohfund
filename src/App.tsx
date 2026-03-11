@@ -39,6 +39,7 @@ const App = () => (
           <Toaster />
           <Sonner />
           <BrowserRouter>
+            <MobileRedirect />
             <Routes>
               {/* Desktop / Web routes */}
               <Route path="/" element={<Home />} />
