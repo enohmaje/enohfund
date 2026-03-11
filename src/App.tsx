@@ -6,7 +6,6 @@ import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { AuthProvider } from "@/hooks/useAuth";
 import { UserRoleProvider } from "@/hooks/useUserRole";
 import { ProtectedRoute } from "@/components/admin/ProtectedRoute";
-import { MobileRedirect } from "@/components/MobileRedirect";
 import Home from "./pages/Home";
 import ApplyBuilder from "./pages/ApplyBuilder";
 import ApplyFunder from "./pages/ApplyFunder";
@@ -39,7 +38,6 @@ const App = () => (
           <Toaster />
           <Sonner />
           <BrowserRouter>
-            <MobileRedirect />
             <Routes>
               {/* Desktop / Web routes */}
               <Route path="/" element={<Home />} />
