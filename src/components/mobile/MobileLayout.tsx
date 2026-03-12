@@ -11,16 +11,38 @@ const tabs = [
 ];
 
 export default function MobileLayout() {
-  const { mode } = useUserRole();
+  const { mode, setMode, isBuilder } = useUserRole();
 
   return (
     <div className="flex flex-col min-h-screen bg-background">
-      {/* Top bar */}
-      <header className="sticky top-0 z-50 bg-background/95 backdrop-blur border-b border-border px-4 py-3 flex items-center justify-between">
-        <span className="font-serif text-lg font-medium text-primary">Enoh Fund</span>
-        <span className="text-xs font-medium px-2 py-1 rounded-full bg-primary/10 text-primary capitalize">
-          {mode} mode
-        </span>
+      {/* Top bar with role switcher */}
+      <header className="sticky top-0 z-50 bg-background/95 backdrop-blur border-b border-border px-4 py-2.5">
+        <div className="flex items-center justify-between mb-2">
+          <span className="font-serif text-lg font-medium text-primary">Enoh Fund</span>
+        </div>
+        {/* Marketplace-style role switcher */}
+        <div className="flex rounded-lg bg-muted p-1 gap-1">
+          <button
+            onClick={() => setMode('builder')}
+            className={`flex-1 py-2 rounded-md text-sm font-semibold transition-all duration-200 ${
+              isBuilder
+                ? 'bg-primary text-primary-foreground shadow-sm'
+                : 'text-muted-foreground hover:text-foreground'
+            }`}
+          >
+            🛠 I'm Building
+          </button>
+          <button
+            onClick={() => setMode('funder')}
+            className={`flex-1 py-2 rounded-md text-sm font-semibold transition-all duration-200 ${
+              !isBuilder
+                ? 'bg-primary text-primary-foreground shadow-sm'
+                : 'text-muted-foreground hover:text-foreground'
+            }`}
+          >
+            💰 I'm Funding
+          </button>
+        </div>
       </header>
 
       {/* Content */}
