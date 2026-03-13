@@ -16,36 +16,17 @@ export default function MobileLayout() {
   return (
     <div className="flex flex-col min-h-screen bg-background">
       {/* Top bar */}
-      <header className="sticky top-0 z-50 glass border-b border-border/50 px-4 pt-2 pb-3">
-        <div className="flex items-center justify-between mb-3">
+      <header className="sticky top-0 z-50 glass border-b border-border/50 px-4 py-3">
+        <div className="flex items-center justify-between">
           <span className="font-display text-xl tracking-tight text-foreground">
             enoh<span className="text-primary">.</span>
           </span>
-          <span className="text-[10px] font-medium uppercase tracking-widest text-muted-foreground">
-            Capital Marketplace
-          </span>
-        </div>
-        {/* Role switcher — pill style */}
-        <div className="flex rounded-full bg-muted/70 p-0.5 gap-0.5">
+          {/* Subtle role toggle */}
           <button
-            onClick={() => setMode('builder')}
-            className={`flex-1 py-2 rounded-full text-xs font-semibold tracking-wide transition-all duration-300 press ${
-              isBuilder
-                ? 'gradient-primary text-primary-foreground shadow-glow'
-                : 'text-muted-foreground'
-            }`}
+            onClick={() => setMode(isBuilder ? 'funder' : 'builder')}
+            className="text-[11px] text-muted-foreground/70 font-medium tracking-wide px-2.5 py-1 rounded-full border border-border/40 hover:border-border transition-colors"
           >
-            🛠 Building
-          </button>
-          <button
-            onClick={() => setMode('funder')}
-            className={`flex-1 py-2 rounded-full text-xs font-semibold tracking-wide transition-all duration-300 press ${
-              !isBuilder
-                ? 'gradient-primary text-primary-foreground shadow-glow'
-                : 'text-muted-foreground'
-            }`}
-          >
-            💰 Funding
+            {isBuilder ? '🛠 Builder' : '💰 Funder'}
           </button>
         </div>
       </header>
