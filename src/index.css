@@ -2,98 +2,103 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Enoh Fund Design System - Modern, Minimal, Warm */
+/* Enoh Fund — Bold, Premium, Distinctive */
 
-@import url('https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,100..1000;1,9..40,100..1000&family=DM+Serif+Display:ital@0;1&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Instrument+Serif:ital@0;1&display=swap');
 
 @layer base {
   :root {
-    /* Warm, trust-inspiring palette */
-    --background: 30 25% 98%;
-    --foreground: 20 25% 10%;
+    /* Deep charcoal + warm amber palette */
+    --background: 40 20% 97%;
+    --foreground: 220 20% 12%;
 
-    --card: 30 20% 99%;
-    --card-foreground: 20 25% 10%;
+    --card: 40 15% 99%;
+    --card-foreground: 220 20% 12%;
 
-    --popover: 30 20% 99%;
-    --popover-foreground: 20 25% 10%;
+    --popover: 40 15% 99%;
+    --popover-foreground: 220 20% 12%;
 
-    /* Warm terracotta primary */
-    --primary: 16 65% 45%;
-    --primary-foreground: 30 25% 98%;
+    /* Rich amber primary */
+    --primary: 32 95% 44%;
+    --primary-foreground: 40 20% 99%;
 
-    /* Soft cream secondary */
-    --secondary: 35 30% 92%;
-    --secondary-foreground: 20 25% 15%;
+    /* Warm stone secondary */
+    --secondary: 35 20% 92%;
+    --secondary-foreground: 220 20% 15%;
 
-    --muted: 30 15% 94%;
-    --muted-foreground: 20 10% 45%;
+    --muted: 40 12% 93%;
+    --muted-foreground: 220 10% 46%;
 
-    /* Warm olive accent */
-    --accent: 45 35% 88%;
-    --accent-foreground: 20 25% 15%;
+    /* Sage green accent */
+    --accent: 155 25% 88%;
+    --accent-foreground: 155 40% 20%;
 
     --destructive: 0 72% 51%;
-    --destructive-foreground: 30 25% 98%;
+    --destructive-foreground: 40 20% 99%;
 
-    --border: 30 15% 88%;
-    --input: 30 15% 88%;
-    --ring: 16 65% 45%;
+    --border: 40 12% 88%;
+    --input: 40 12% 88%;
+    --ring: 32 95% 44%;
 
-    --radius: 0.625rem;
+    --radius: 0.75rem;
 
-    /* Custom tokens */
-    --warm-gradient: linear-gradient(135deg, hsl(16 65% 45%), hsl(30 60% 55%));
-    --subtle-shadow: 0 4px 20px -4px hsl(20 25% 10% / 0.08);
-    --card-shadow: 0 8px 32px -8px hsl(20 25% 10% / 0.12);
+    /* Premium tokens */
+    --glow-amber: 32 95% 55%;
+    --deep-charcoal: 220 20% 12%;
+    --warm-gradient: linear-gradient(135deg, hsl(32 95% 44%), hsl(40 90% 55%));
+    --hero-gradient: linear-gradient(160deg, hsl(220 20% 12%), hsl(220 15% 22%));
+    --glass-bg: hsl(40 20% 97% / 0.8);
+    --subtle-shadow: 0 2px 16px -4px hsl(220 20% 12% / 0.06);
+    --card-shadow: 0 8px 40px -12px hsl(220 20% 12% / 0.1);
+    --glow-shadow: 0 0 40px -8px hsl(32 95% 44% / 0.25);
 
-    --sidebar-background: 30 20% 97%;
-    --sidebar-foreground: 20 25% 15%;
-    --sidebar-primary: 16 65% 45%;
-    --sidebar-primary-foreground: 30 25% 98%;
-    --sidebar-accent: 35 30% 92%;
-    --sidebar-accent-foreground: 20 25% 15%;
-    --sidebar-border: 30 15% 88%;
-    --sidebar-ring: 16 65% 45%;
+    --sidebar-background: 40 15% 97%;
+    --sidebar-foreground: 220 20% 15%;
+    --sidebar-primary: 32 95% 44%;
+    --sidebar-primary-foreground: 40 20% 99%;
+    --sidebar-accent: 35 20% 92%;
+    --sidebar-accent-foreground: 220 20% 15%;
+    --sidebar-border: 40 12% 88%;
+    --sidebar-ring: 32 95% 44%;
   }
 
   .dark {
-    --background: 20 20% 8%;
-    --foreground: 30 20% 95%;
+    --background: 220 20% 7%;
+    --foreground: 40 15% 95%;
 
-    --card: 20 18% 12%;
-    --card-foreground: 30 20% 95%;
+    --card: 220 18% 11%;
+    --card-foreground: 40 15% 95%;
 
-    --popover: 20 18% 12%;
-    --popover-foreground: 30 20% 95%;
+    --popover: 220 18% 11%;
+    --popover-foreground: 40 15% 95%;
 
-    --primary: 16 60% 55%;
-    --primary-foreground: 20 20% 8%;
+    --primary: 32 90% 52%;
+    --primary-foreground: 220 20% 7%;
 
-    --secondary: 20 15% 18%;
-    --secondary-foreground: 30 20% 95%;
+    --secondary: 220 12% 18%;
+    --secondary-foreground: 40 15% 95%;
 
-    --muted: 20 15% 18%;
-    --muted-foreground: 30 10% 60%;
+    --muted: 220 12% 16%;
+    --muted-foreground: 40 8% 55%;
 
-    --accent: 20 15% 20%;
-    --accent-foreground: 30 20% 95%;
+    --accent: 155 20% 18%;
+    --accent-foreground: 155 30% 85%;
 
     --destructive: 0 62% 40%;
-    --destructive-foreground: 30 20% 95%;
+    --destructive-foreground: 40 15% 95%;
 
-    --border: 20 15% 20%;
-    --input: 20 15% 20%;
-    --ring: 16 60% 55%;
+    --border: 220 12% 18%;
+    --input: 220 12% 18%;
+    --ring: 32 90% 52%;
 
-    --sidebar-background: 20 18% 10%;
-    --sidebar-foreground: 30 20% 95%;
-    --sidebar-primary: 16 60% 55%;
-    --sidebar-primary-foreground: 20 20% 8%;
-    --sidebar-accent: 20 15% 18%;
-    --sidebar-accent-foreground: 30 20% 95%;
-    --sidebar-border: 20 15% 20%;
-    --sidebar-ring: 16 60% 55%;
+    --sidebar-background: 220 18% 9%;
+    --sidebar-foreground: 40 15% 95%;
+    --sidebar-primary: 32 90% 52%;
+    --sidebar-primary-foreground: 220 20% 7%;
+    --sidebar-accent: 220 12% 16%;
+    --sidebar-accent-foreground: 40 15% 95%;
+    --sidebar-border: 220 12% 18%;
+    --sidebar-ring: 32 90% 52%;
   }
 }
 
@@ -104,11 +109,13 @@
 
   body {
     @apply bg-background text-foreground antialiased;
-    font-family: 'DM Sans', sans-serif;
+    font-family: 'Space Grotesk', system-ui, sans-serif;
+    letter-spacing: -0.01em;
   }
 
   h1, h2, h3, h4, h5, h6 {
-    font-family: 'DM Serif Display', serif;
+    font-family: 'Instrument Serif', Georgia, serif;
+    letter-spacing: -0.02em;
   }
 }
 
@@ -120,6 +127,16 @@
   .gradient-primary {
     background: var(--warm-gradient);
   }
+
+  .gradient-hero {
+    background: var(--hero-gradient);
+  }
+
+  .glass {
+    background: var(--glass-bg);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+  }
   
   .shadow-subtle {
     box-shadow: var(--subtle-shadow);
@@ -129,7 +146,39 @@
     box-shadow: var(--card-shadow);
   }
 
+  .shadow-glow {
+    box-shadow: var(--glow-shadow);
+  }
+
   .safe-area-bottom {
     padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+
+  .font-display {
+    font-family: 'Instrument Serif', Georgia, serif;
+  }
+
+  .font-body {
+    font-family: 'Space Grotesk', system-ui, sans-serif;
+  }
+
+  /* Micro-interactions */
+  .press {
+    @apply transition-transform active:scale-[0.97];
+  }
+
+  .lift {
+    @apply transition-all duration-200 hover:-translate-y-0.5 hover:shadow-card;
+  }
+}
+
+/* Custom scrollbar for mobile */
+@media (max-width: 768px) {
+  ::-webkit-scrollbar {
+    display: none;
+  }
+  body {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
   }
 }

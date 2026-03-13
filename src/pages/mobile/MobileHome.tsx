@@ -1,6 +1,6 @@
 import { useUserRole } from '@/hooks/useUserRole';
 import { Link } from 'react-router-dom';
-import { ArrowRight, TrendingUp, Users, DollarSign, Rocket, Target, BarChart3, Heart, Zap, Clock } from 'lucide-react';
+import { ArrowRight, TrendingUp, Users, DollarSign, Rocket, Target, BarChart3, Heart, Zap, Clock, Sparkles } from 'lucide-react';
 
 export default function MobileHome() {
   const { isBuilder } = useUserRole();
@@ -10,53 +10,78 @@ export default function MobileHome() {
 function BuilderHome() {
   return (
     <div className="px-4 py-6 space-y-6">
-      {/* Hero greeting */}
-      <div>
-        <h1 className="text-2xl font-serif text-foreground">Your Builder Dashboard</h1>
-        <p className="text-muted-foreground mt-1">Track your journey, get funded, keep building.</p>
+      {/* Hero — dark gradient card */}
+      <div className="rounded-2xl gradient-hero p-6 space-y-3 animate-fade-in shadow-card">
+        <div className="flex items-center gap-2">
+          <div className="h-8 w-8 rounded-full gradient-primary flex items-center justify-center shadow-glow">
+            <Sparkles className="h-4 w-4 text-primary-foreground" />
+          </div>
+          <span className="text-xs font-semibold uppercase tracking-widest text-primary-foreground/60">Dashboard</span>
+        </div>
+        <h1 className="text-3xl font-display text-primary-foreground leading-tight">
+          Your Builder<br />Journey
+        </h1>
+        <p className="text-sm text-primary-foreground/70 leading-relaxed">
+          Track progress, get funded, keep building.
+        </p>
       </div>
 
       {/* Status card */}
-      <div className="rounded-2xl bg-primary/5 border border-primary/20 p-5 space-y-3">
+      <div className="rounded-2xl border border-primary/20 bg-primary/5 p-5 space-y-3 animate-slide-up" style={{ animationDelay: '0.1s' }}>
         <div className="flex items-center gap-2">
           <Rocket className="h-5 w-5 text-primary" />
-          <span className="font-semibold text-foreground">Application Status</span>
+          <span className="font-semibold text-sm text-foreground">Application Status</span>
         </div>
-        <p className="text-sm text-muted-foreground">
-          Submit your application to get talent-first funding — no equity, no debt.
+        <p className="text-sm text-muted-foreground leading-relaxed">
+          Submit your application for talent-first funding — no equity, no debt.
         </p>
         <Link
           to="/m/apply"
-          className="inline-flex items-center gap-2 text-sm font-semibold text-primary"
+          className="inline-flex items-center gap-2 text-sm font-bold text-primary press"
         >
           Apply now <ArrowRight className="h-4 w-4" />
         </Link>
       </div>
 
-      {/* Builder-specific quick actions */}
+      {/* Quick actions grid */}
       <div className="grid grid-cols-2 gap-3">
-        <QuickCard icon={Target} label="My Application" desc="Check status" to="/m/apply" />
-        <QuickCard icon={BarChart3} label="Fund Updates" desc="Latest news" to="/m/updates" />
-        <QuickCard icon={Users} label="Community" desc="Fellow builders" to="/m/builders" />
-        <QuickCard icon={Zap} label="Resources" desc="Builder toolkit" to="/m/updates" />
+        {[
+          { icon: Target, label: 'Application', desc: 'Check status', to: '/m/apply', delay: '0.15s' },
+          { icon: BarChart3, label: 'Updates', desc: 'Latest news', to: '/m/updates', delay: '0.2s' },
+          { icon: Users, label: 'Community', desc: 'Fellow builders', to: '/m/builders', delay: '0.25s' },
+          { icon: Zap, label: 'Resources', desc: 'Builder toolkit', to: '/m/updates', delay: '0.3s' },
+        ].map((item) => (
+          <Link
+            key={item.label}
+            to={item.to}
+            className="rounded-2xl border border-border bg-card p-4 space-y-2.5 block press lift animate-slide-up"
+            style={{ animationDelay: item.delay }}
+          >
+            <div className="h-9 w-9 rounded-xl bg-primary/10 flex items-center justify-center">
+              <item.icon className="h-4.5 w-4.5 text-primary" />
+            </div>
+            <p className="text-sm font-semibold text-foreground">{item.label}</p>
+            <p className="text-xs text-muted-foreground">{item.desc}</p>
+          </Link>
+        ))}
       </div>
 
       {/* Builder tips */}
-      <div>
-        <h2 className="font-semibold text-foreground mb-3">Tips for Builders</h2>
-        <div className="space-y-2">
+      <div className="animate-slide-up" style={{ animationDelay: '0.35s' }}>
+        <h2 className="font-display text-lg text-foreground mb-3">Tips for Builders</h2>
+        <div className="space-y-2.5">
           {[
             { title: 'Complete your profile', desc: 'Strong applications get noticed faster' },
             { title: 'Show proof of work', desc: 'Demos & prototypes make a big difference' },
             { title: 'Stay active', desc: 'Post updates to build funder confidence' },
-          ].map((tip) => (
-            <div key={tip.title} className="flex gap-3 rounded-xl border border-border bg-card p-3">
-              <div className="h-8 w-8 rounded-lg bg-accent flex items-center justify-center shrink-0">
+          ].map((tip, i) => (
+            <div key={tip.title} className="flex gap-3 rounded-2xl border border-border bg-card p-3.5 press">
+              <div className="h-8 w-8 rounded-xl bg-accent flex items-center justify-center shrink-0">
                 <Clock className="h-4 w-4 text-accent-foreground" />
               </div>
               <div>
-                <p className="text-sm font-medium text-foreground">{tip.title}</p>
-                <p className="text-xs text-muted-foreground">{tip.desc}</p>
+                <p className="text-sm font-semibold text-foreground">{tip.title}</p>
+                <p className="text-xs text-muted-foreground mt-0.5">{tip.desc}</p>
               </div>
             </div>
           ))}
@@ -69,87 +94,87 @@ function BuilderHome() {
 function FunderHome() {
   return (
     <div className="px-4 py-6 space-y-6">
-      {/* Hero greeting */}
-      <div>
-        <h1 className="text-2xl font-serif text-foreground">Discover Builders</h1>
-        <p className="text-muted-foreground mt-1">Find and fund exceptional talent across Africa.</p>
+      {/* Hero — dark gradient card */}
+      <div className="rounded-2xl gradient-hero p-6 space-y-3 animate-fade-in shadow-card">
+        <div className="flex items-center gap-2">
+          <div className="h-8 w-8 rounded-full gradient-primary flex items-center justify-center shadow-glow">
+            <DollarSign className="h-4 w-4 text-primary-foreground" />
+          </div>
+          <span className="text-xs font-semibold uppercase tracking-widest text-primary-foreground/60">Marketplace</span>
+        </div>
+        <h1 className="text-3xl font-display text-primary-foreground leading-tight">
+          Discover<br />Builders
+        </h1>
+        <p className="text-sm text-primary-foreground/70 leading-relaxed">
+          Find and fund exceptional talent across Africa.
+        </p>
       </div>
 
-      {/* Featured CTA */}
+      {/* Browse CTA */}
       <Link
         to="/m/builders"
-        className="flex items-center justify-between rounded-2xl bg-primary p-5 text-primary-foreground"
+        className="flex items-center justify-between rounded-2xl gradient-primary p-5 shadow-glow press animate-slide-up"
+        style={{ animationDelay: '0.1s' }}
       >
         <div>
-          <p className="font-bold text-lg">Browse Builders</p>
-          <p className="text-sm opacity-80 mt-0.5">See approved founders you can back today</p>
+          <p className="font-bold text-lg text-primary-foreground">Browse Builders</p>
+          <p className="text-sm text-primary-foreground/70 mt-0.5">See founders you can back today</p>
         </div>
-        <ArrowRight className="h-6 w-6" />
+        <ArrowRight className="h-6 w-6 text-primary-foreground" />
       </Link>
 
       {/* Impact stats */}
-      <div>
-        <h2 className="font-semibold text-foreground mb-3">Your Impact</h2>
-        <div className="grid grid-cols-3 gap-2">
-          <StatBox icon={DollarSign} value="$120K" label="Total Funded" />
-          <StatBox icon={Users} value="24" label="Builders" />
-          <StatBox icon={TrendingUp} value="3" label="Rounds" />
+      <div className="animate-slide-up" style={{ animationDelay: '0.15s' }}>
+        <h2 className="font-display text-lg text-foreground mb-3">Your Impact</h2>
+        <div className="grid grid-cols-3 gap-2.5">
+          {[
+            { icon: DollarSign, value: '$120K', label: 'Funded' },
+            { icon: Users, value: '24', label: 'Builders' },
+            { icon: TrendingUp, value: '3', label: 'Rounds' },
+          ].map((stat) => (
+            <div key={stat.label} className="rounded-2xl border border-border bg-card p-3.5 text-center press">
+              <stat.icon className="h-4 w-4 text-primary mx-auto mb-1.5" />
+              <p className="text-xl font-bold text-foreground">{stat.value}</p>
+              <p className="text-[10px] font-medium uppercase tracking-wider text-muted-foreground mt-0.5">{stat.label}</p>
+            </div>
+          ))}
         </div>
       </div>
 
       {/* Why fund */}
-      <div>
-        <h2 className="font-semibold text-foreground mb-3">Why Fund on Enoh</h2>
-        <div className="space-y-2">
+      <div className="animate-slide-up" style={{ animationDelay: '0.2s' }}>
+        <h2 className="font-display text-lg text-foreground mb-3">Why Fund on Enoh</h2>
+        <div className="space-y-2.5">
           {[
             { icon: Heart, title: 'Talent-first', desc: 'Back people, not just ideas' },
             { icon: BarChart3, title: 'Full transparency', desc: 'See exactly where funds go' },
             { icon: Zap, title: 'Direct impact', desc: 'Your funding changes lives directly' },
           ].map((item) => (
-            <div key={item.title} className="flex gap-3 rounded-xl border border-border bg-card p-3">
-              <div className="h-8 w-8 rounded-lg bg-primary/10 flex items-center justify-center shrink-0">
+            <div key={item.title} className="flex gap-3 rounded-2xl border border-border bg-card p-3.5 press">
+              <div className="h-9 w-9 rounded-xl bg-primary/10 flex items-center justify-center shrink-0">
                 <item.icon className="h-4 w-4 text-primary" />
               </div>
               <div>
-                <p className="text-sm font-medium text-foreground">{item.title}</p>
-                <p className="text-xs text-muted-foreground">{item.desc}</p>
+                <p className="text-sm font-semibold text-foreground">{item.title}</p>
+                <p className="text-xs text-muted-foreground mt-0.5">{item.desc}</p>
               </div>
             </div>
           ))}
         </div>
       </div>
 
-      {/* Become a funder CTA */}
+      {/* Become a funder */}
       <Link
         to="/m/apply"
-        className="block rounded-2xl border-2 border-dashed border-primary/30 p-5 text-center"
+        className="block rounded-2xl border-2 border-dashed border-primary/30 p-5 text-center press animate-slide-up"
+        style={{ animationDelay: '0.25s' }}
       >
         <p className="font-semibold text-foreground">Become a Funder</p>
         <p className="text-sm text-muted-foreground mt-1">Join 18 funders backing the next generation</p>
-        <span className="inline-flex items-center gap-1 text-sm font-semibold text-primary mt-2">
+        <span className="inline-flex items-center gap-1 text-sm font-bold text-primary mt-2">
           Apply now <ArrowRight className="h-4 w-4" />
         </span>
       </Link>
-    </div>
-  );
-}
-
-function QuickCard({ icon: Icon, label, desc, to }: { icon: any; label: string; desc: string; to: string }) {
-  return (
-    <Link to={to} className="rounded-xl border border-border bg-card p-4 space-y-2 block">
-      <Icon className="h-5 w-5 text-primary" />
-      <p className="text-sm font-semibold text-foreground">{label}</p>
-      <p className="text-xs text-muted-foreground">{desc}</p>
-    </Link>
-  );
-}
-
-function StatBox({ icon: Icon, value, label }: { icon: any; value: string; label: string }) {
-  return (
-    <div className="rounded-xl border border-border bg-card p-3 text-center">
-      <Icon className="h-4 w-4 text-primary mx-auto mb-1" />
-      <p className="text-lg font-bold text-foreground">{value}</p>
-      <p className="text-[10px] text-muted-foreground">{label}</p>
     </div>
   );
 }
