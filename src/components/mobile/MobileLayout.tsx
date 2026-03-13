@@ -11,36 +11,41 @@ const tabs = [
 ];
 
 export default function MobileLayout() {
-  const { mode, setMode, isBuilder } = useUserRole();
+  const { setMode, isBuilder } = useUserRole();
 
   return (
     <div className="flex flex-col min-h-screen bg-background">
-      {/* Top bar with role switcher */}
-      <header className="sticky top-0 z-50 bg-background/95 backdrop-blur border-b border-border px-4 py-2.5">
-        <div className="flex items-center justify-between mb-2">
-          <span className="font-serif text-lg font-medium text-primary">Enoh Fund</span>
+      {/* Top bar */}
+      <header className="sticky top-0 z-50 glass border-b border-border/50 px-4 pt-2 pb-3">
+        <div className="flex items-center justify-between mb-3">
+          <span className="font-display text-xl tracking-tight text-foreground">
+            enoh<span className="text-primary">.</span>
+          </span>
+          <span className="text-[10px] font-medium uppercase tracking-widest text-muted-foreground">
+            Capital Marketplace
+          </span>
         </div>
-        {/* Marketplace-style role switcher */}
-        <div className="flex rounded-lg bg-muted p-1 gap-1">
+        {/* Role switcher — pill style */}
+        <div className="flex rounded-full bg-muted/70 p-0.5 gap-0.5">
           <button
             onClick={() => setMode('builder')}
-            className={`flex-1 py-2 rounded-md text-sm font-semibold transition-all duration-200 ${
+            className={`flex-1 py-2 rounded-full text-xs font-semibold tracking-wide transition-all duration-300 press ${
               isBuilder
-                ? 'bg-primary text-primary-foreground shadow-sm'
-                : 'text-muted-foreground hover:text-foreground'
+                ? 'gradient-primary text-primary-foreground shadow-glow'
+                : 'text-muted-foreground'
             }`}
           >
-            🛠 I'm Building
+            🛠 Building
           </button>
           <button
             onClick={() => setMode('funder')}
-            className={`flex-1 py-2 rounded-md text-sm font-semibold transition-all duration-200 ${
+            className={`flex-1 py-2 rounded-full text-xs font-semibold tracking-wide transition-all duration-300 press ${
               !isBuilder
-                ? 'bg-primary text-primary-foreground shadow-sm'
-                : 'text-muted-foreground hover:text-foreground'
+                ? 'gradient-primary text-primary-foreground shadow-glow'
+                : 'text-muted-foreground'
             }`}
           >
-            💰 I'm Funding
+            💰 Funding
           </button>
         </div>
       </header>
@@ -50,8 +55,8 @@ export default function MobileLayout() {
         <Outlet />
       </main>
 
-      {/* Bottom nav */}
-      <nav className="fixed bottom-0 inset-x-0 z-50 bg-background/95 backdrop-blur border-t border-border safe-area-bottom">
+      {/* Bottom nav — frosted glass */}
+      <nav className="fixed bottom-0 inset-x-0 z-50 glass border-t border-border/40 safe-area-bottom">
         <div className="flex items-center justify-around h-16">
           {tabs.map(({ to, icon: Icon, label }) => (
             <NavLink
@@ -59,13 +64,21 @@ export default function MobileLayout() {
               to={to}
               end={to === '/m'}
               className={({ isActive }) =>
-                `flex flex-col items-center gap-1 px-3 py-2 text-xs font-medium transition-colors ${
-                  isActive ? 'text-primary' : 'text-muted-foreground'
+                `flex flex-col items-center gap-0.5 px-3 py-2 text-[10px] font-medium tracking-wide transition-all duration-200 press ${
+                  isActive
+                    ? 'text-primary scale-105'
+                    : 'text-muted-foreground'
                 }`
               }
             >
-              <Icon className="h-5 w-5" />
-              {label}
+              {({ isActive }) => (
+                <>
+                  <div className={`p-1.5 rounded-xl transition-colors duration-200 ${isActive ? 'bg-primary/10' : ''}`}>
+                    <Icon className="h-5 w-5" />
+                  </div>
+                  <span>{label}</span>
+                </>
+              )}
             </NavLink>
           ))}
         </div>
