@@ -1,5 +1,5 @@
 import { NavLink, Outlet } from 'react-router-dom';
-import { Home, Users, Newspaper, FileEdit, User } from 'lucide-react';
+import { Home, Users, Award, Newspaper, FileEdit, User } from 'lucide-react';
 import { useUserRole } from '@/hooks/useUserRole';
 
 const tabs = [
