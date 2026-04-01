@@ -116,6 +116,60 @@ export type Database = {
         }
         Relationships: []
       }
+      grants: {
+        Row: {
+          amount_max: number | null
+          amount_min: number | null
+          countries: string[] | null
+          created_at: string
+          currency: string
+          deadline: string | null
+          description: string
+          eligibility: string | null
+          id: string
+          is_rolling: boolean
+          link: string | null
+          name: string
+          organization: string
+          sectors: string[] | null
+          type: string
+        }
+        Insert: {
+          amount_max?: number | null
+          amount_min?: number | null
+          countries?: string[] | null
+          created_at?: string
+          currency?: string
+          deadline?: string | null
+          description: string
+          eligibility?: string | null
+          id?: string
+          is_rolling?: boolean
+          link?: string | null
+          name: string
+          organization: string
+          sectors?: string[] | null
+          type?: string
+        }
+        Update: {
+          amount_max?: number | null
+          amount_min?: number | null
+          countries?: string[] | null
+          created_at?: string
+          currency?: string
+          deadline?: string | null
+          description?: string
+          eligibility?: string | null
+          id?: string
+          is_rolling?: boolean
+          link?: string | null
+          name?: string
+          organization?: string
+          sectors?: string[] | null
+          type?: string
+        }
+        Relationships: []
+      }
       milestones: {
         Row: {
           created_at: string

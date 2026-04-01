@@ -49,7 +49,7 @@ function BuilderHome() {
           { icon: Target, label: 'Application', desc: 'Check status', to: '/m/apply', delay: '0.15s' },
           { icon: BarChart3, label: 'Updates', desc: 'Latest news', to: '/m/updates', delay: '0.2s' },
           { icon: Users, label: 'Community', desc: 'Fellow builders', to: '/m/builders', delay: '0.25s' },
-          { icon: Zap, label: 'Resources', desc: 'Builder toolkit', to: '/m/updates', delay: '0.3s' },
+          { icon: Zap, label: 'Grants', desc: 'Find funding', to: '/m/grants', delay: '0.3s' },
         ].map((item) => (
           <Link
             key={item.label}

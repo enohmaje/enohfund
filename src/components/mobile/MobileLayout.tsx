@@ -1,10 +1,11 @@
 import { NavLink, Outlet } from 'react-router-dom';
-import { Home, Users, Newspaper, FileEdit, User } from 'lucide-react';
+import { Home, Users, Award, Newspaper, FileEdit, User } from 'lucide-react';
 import { useUserRole } from '@/hooks/useUserRole';
 
 const tabs = [
   { to: '/m', icon: Home, label: 'Home' },
   { to: '/m/builders', icon: Users, label: 'Builders' },
+  { to: '/m/grants', icon: Award, label: 'Grants' },
   { to: '/m/updates', icon: Newspaper, label: 'Updates' },
   { to: '/m/apply', icon: FileEdit, label: 'Apply' },
   { to: '/m/profile', icon: User, label: 'Profile' },
