@@ -36,6 +36,7 @@ const App = () => (
                 <Route index element={<MobileHome />} />
                 <Route path="builders" element={<MobileBuilders />} />
                 <Route path="builders/:id" element={<MobileBuilderProfile />} />
+                <Route path="grants" element={<MobileGrants />} />
                 <Route path="updates" element={<MobileUpdates />} />
                 <Route path="apply" element={<MobileApply />} />
                 <Route path="profile" element={<MobileProfile />} />

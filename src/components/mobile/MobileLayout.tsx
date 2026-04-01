@@ -5,6 +5,7 @@ import { useUserRole } from '@/hooks/useUserRole';
 const tabs = [
   { to: '/m', icon: Home, label: 'Home' },
   { to: '/m/builders', icon: Users, label: 'Builders' },
+  { to: '/m/grants', icon: Award, label: 'Grants' },
   { to: '/m/updates', icon: Newspaper, label: 'Updates' },
   { to: '/m/apply', icon: FileEdit, label: 'Apply' },
   { to: '/m/profile', icon: User, label: 'Profile' },
