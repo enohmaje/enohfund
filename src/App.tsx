@@ -10,6 +10,7 @@ import { UserRoleProvider } from "@/hooks/useUserRole";
 import MobileLayout from "./components/mobile/MobileLayout";
 import MobileHome from "./pages/mobile/MobileHome";
 import MobileBuilders from "./pages/mobile/MobileBuilders";
+import MobileBuilderProfile from "./pages/mobile/MobileBuilderProfile";
 import MobileUpdates from "./pages/mobile/MobileUpdates";
 import MobileApply from "./pages/mobile/MobileApply";
 import MobileProfile from "./pages/mobile/MobileProfile";
