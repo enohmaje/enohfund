@@ -132,8 +132,9 @@ function FunderBrowseView() {
 
 function BuilderCard({ builder, variant, index }: { builder: Builder; variant: 'peer' | 'invest'; index: number }) {
   return (
-    <div
-      className="rounded-2xl border border-border bg-card p-4 space-y-2 press lift animate-slide-up"
+    <Link
+      to={`/m/builders/${builder.id}`}
+      className="block rounded-2xl border border-border bg-card p-4 space-y-2 press lift animate-slide-up"
       style={{ animationDelay: `${0.05 * index}s` }}
     >
       <div className="flex items-start justify-between">
@@ -149,20 +150,18 @@ function BuilderCard({ builder, variant, index }: { builder: Builder; variant: '
           </div>
         </div>
         {builder.linkedin_twitter && (
-          <a href={builder.linkedin_twitter} target="_blank" rel="noopener noreferrer" className="p-1.5 rounded-lg hover:bg-muted transition-colors">
+          <span className="p-1.5 rounded-lg hover:bg-muted transition-colors" onClick={(e) => { e.preventDefault(); window.open(builder.linkedin_twitter!, '_blank'); }}>
             <ExternalLink className="h-4 w-4 text-muted-foreground" />
-          </a>
+          </span>
         )}
       </div>
       <p className="text-sm text-muted-foreground line-clamp-2 leading-relaxed">{builder.what_building}</p>
-      {variant === 'invest' && (
-        <div className="pt-1">
-          <span className="inline-flex items-center gap-1 text-xs font-bold text-primary">
-            View profile <ArrowRight className="h-3 w-3" />
-          </span>
-        </div>
-      )}
-    </div>
+      <div className="pt-1">
+        <span className="inline-flex items-center gap-1 text-xs font-bold text-primary">
+          View profile <ArrowRight className="h-3 w-3" />
+        </span>
+      </div>
+    </Link>
   );
 }
 
