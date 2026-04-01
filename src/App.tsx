@@ -11,6 +11,7 @@ import MobileLayout from "./components/mobile/MobileLayout";
 import MobileHome from "./pages/mobile/MobileHome";
 import MobileBuilders from "./pages/mobile/MobileBuilders";
 import MobileBuilderProfile from "./pages/mobile/MobileBuilderProfile";
+import MobileGrants from "./pages/mobile/MobileGrants";
 import MobileUpdates from "./pages/mobile/MobileUpdates";
 import MobileApply from "./pages/mobile/MobileApply";
 import MobileProfile from "./pages/mobile/MobileProfile";
