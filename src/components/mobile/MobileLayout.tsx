@@ -1,11 +1,10 @@
 import { NavLink, Outlet } from 'react-router-dom';
-import { Home, Users, Award, Newspaper, FileEdit, User } from 'lucide-react';
+import { Home, Users, Newspaper, FileEdit, User } from 'lucide-react';
 import { useUserRole } from '@/hooks/useUserRole';
 
 const tabs = [
   { to: '/m', icon: Home, label: 'Home' },
   { to: '/m/builders', icon: Users, label: 'Builders' },
-  { to: '/m/grants', icon: Award, label: 'Grants' },
   { to: '/m/updates', icon: Newspaper, label: 'Updates' },
   { to: '/m/apply', icon: FileEdit, label: 'Apply' },
   { to: '/m/profile', icon: User, label: 'Profile' },
@@ -22,7 +21,6 @@ export default function MobileLayout() {
           <span className="font-display text-xl tracking-tight text-foreground">
             enoh<span className="text-primary">.</span>
           </span>
-          {/* Subtle role toggle */}
           <button
             onClick={() => setMode(isBuilder ? 'funder' : 'builder')}
             className="text-[11px] text-muted-foreground/70 font-medium tracking-wide px-2.5 py-1 rounded-full border border-border/40 hover:border-border transition-colors"
@@ -37,7 +35,7 @@ export default function MobileLayout() {
         <Outlet />
       </main>
 
-      {/* Bottom nav — frosted glass */}
+      {/* Bottom nav */}
       <nav className="fixed bottom-0 inset-x-0 z-50 glass border-t border-border/40 safe-area-bottom">
         <div className="flex items-center justify-around h-16">
           {tabs.map(({ to, icon: Icon, label }) => (
@@ -47,9 +45,7 @@ export default function MobileLayout() {
               end={to === '/m'}
               className={({ isActive }) =>
                 `flex flex-col items-center gap-0.5 px-3 py-2 text-[10px] font-medium tracking-wide transition-all duration-200 press ${
-                  isActive
-                    ? 'text-primary scale-105'
-                    : 'text-muted-foreground'
+                  isActive ? 'text-primary scale-105' : 'text-muted-foreground'
                 }`
               }
             >

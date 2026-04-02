@@ -1,8 +1,8 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { useUserRole } from '@/hooks/useUserRole';
 import { Input } from '@/components/ui/input';
-import { Search, ExternalLink, Users, Trophy, MapPin, ArrowRight } from 'lucide-react';
+import { Search, ExternalLink, Users, Trophy, MapPin, ArrowRight, Sparkles, Filter } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
 interface Builder {
@@ -11,7 +11,19 @@ interface Builder {
   what_building: string;
   country: string;
   linkedin_twitter: string | null;
+  sector: string | null;
+  funding_path: string | null;
+  score: number;
 }
+
+const SECTORS = ['All', 'fintech', 'healthtech', 'agritech', 'edtech', 'e-commerce', 'cleantech'];
+const FUNDING_PATHS = ['All', 'fund_and_grow', 'income_share', 'first_refusal'];
+
+const pathLabels: Record<string, string> = {
+  fund_and_grow: 'Fund & Grow',
+  income_share: 'Income Share',
+  first_refusal: 'First Refusal',
+};
 
 export default function MobileBuilders() {
   const { isBuilder } = useUserRole();
@@ -25,7 +37,7 @@ function BuilderCommunityView() {
   useEffect(() => {
     supabase
       .from('builder_applications')
-      .select('id, name, what_building, country, linkedin_twitter')
+      .select('id, name, what_building, country, linkedin_twitter, sector, funding_path, score')
       .eq('status', 'approved')
       .then(({ data }) => {
         setBuilders(data || []);
@@ -73,52 +85,117 @@ function FunderBrowseView() {
   const [builders, setBuilders] = useState<Builder[]>([]);
   const [search, setSearch] = useState('');
   const [loading, setLoading] = useState(true);
+  const [sectorFilter, setSectorFilter] = useState('All');
+  const [pathFilter, setPathFilter] = useState('All');
+  const [showFilters, setShowFilters] = useState(false);
 
   useEffect(() => {
     supabase
       .from('builder_applications')
-      .select('id, name, what_building, country, linkedin_twitter')
+      .select('id, name, what_building, country, linkedin_twitter, sector, funding_path, score')
       .eq('status', 'approved')
+      .order('score', { ascending: false })
       .then(({ data }) => {
         setBuilders(data || []);
         setLoading(false);
       });
   }, []);
 
-  const filtered = builders.filter(
-    (b) =>
-      b.name.toLowerCase().includes(search.toLowerCase()) ||
-      b.what_building.toLowerCase().includes(search.toLowerCase()) ||
-      b.country.toLowerCase().includes(search.toLowerCase())
-  );
+  const filtered = useMemo(() => {
+    return builders.filter((b) => {
+      const q = search.toLowerCase();
+      const matchesSearch =
+        !q ||
+        b.name.toLowerCase().includes(q) ||
+        b.what_building.toLowerCase().includes(q) ||
+        b.country.toLowerCase().includes(q) ||
+        (b.sector || '').toLowerCase().includes(q);
+      const matchesSector = sectorFilter === 'All' || b.sector === sectorFilter;
+      const matchesPath = pathFilter === 'All' || b.funding_path === pathFilter;
+      return matchesSearch && matchesSector && matchesPath;
+    });
+  }, [builders, search, sectorFilter, pathFilter]);
 
   return (
     <div className="px-4 py-6 space-y-5">
       <div className="animate-fade-in">
-        <h1 className="text-2xl font-display text-foreground">Discover Builders</h1>
-        <p className="text-sm text-muted-foreground mt-1">Find talent to back — invest in people, not just ideas</p>
+        <div className="flex items-center gap-2">
+          <Sparkles className="h-5 w-5 text-primary" />
+          <h1 className="text-2xl font-display text-foreground">Matched Builders</h1>
+        </div>
+        <p className="text-sm text-muted-foreground mt-1">Builders recommended based on your preferences</p>
       </div>
 
-      <div className="relative animate-slide-up" style={{ animationDelay: '0.1s' }}>
-        <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-        <Input
-          placeholder="Search by name, project, or country..."
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-          className="pl-10 rounded-xl h-11 bg-card border-border/60"
-        />
+      <div className="flex gap-2 animate-slide-up" style={{ animationDelay: '0.1s' }}>
+        <div className="relative flex-1">
+          <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+          <Input
+            placeholder="Search name, project, country..."
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            className="pl-10 rounded-xl h-11 bg-card border-border/60"
+          />
+        </div>
+        <button
+          onClick={() => setShowFilters(!showFilters)}
+          className={`h-11 w-11 rounded-xl border flex items-center justify-center press transition-colors ${
+            showFilters ? 'bg-primary/10 border-primary/30 text-primary' : 'bg-card border-border/60 text-muted-foreground'
+          }`}
+        >
+          <Filter className="h-4 w-4" />
+        </button>
       </div>
 
-      {!loading && (
-        <p className="text-xs font-medium text-muted-foreground">
-          {filtered.length} builder{filtered.length !== 1 ? 's' : ''} available
-        </p>
+      {/* Filters */}
+      {showFilters && (
+        <div className="space-y-3 animate-fade-in">
+          <div>
+            <p className="text-[10px] font-semibold text-muted-foreground uppercase tracking-widest mb-2">Sector</p>
+            <div className="flex flex-wrap gap-1.5">
+              {SECTORS.map((s) => (
+                <button
+                  key={s}
+                  onClick={() => setSectorFilter(s)}
+                  className={`px-3 py-1.5 rounded-full text-xs font-semibold press transition-all ${
+                    sectorFilter === s
+                      ? 'gradient-primary text-primary-foreground shadow-glow'
+                      : 'bg-card border border-border text-muted-foreground'
+                  }`}
+                >
+                  {s === 'All' ? 'All Sectors' : s}
+                </button>
+              ))}
+            </div>
+          </div>
+          <div>
+            <p className="text-[10px] font-semibold text-muted-foreground uppercase tracking-widest mb-2">Funding Path</p>
+            <div className="flex flex-wrap gap-1.5">
+              {FUNDING_PATHS.map((p) => (
+                <button
+                  key={p}
+                  onClick={() => setPathFilter(p)}
+                  className={`px-3 py-1.5 rounded-full text-xs font-semibold press transition-all ${
+                    pathFilter === p
+                      ? 'gradient-primary text-primary-foreground shadow-glow'
+                      : 'bg-card border border-border text-muted-foreground'
+                  }`}
+                >
+                  {p === 'All' ? 'All Paths' : pathLabels[p] || p}
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
       )}
+
+      <p className="text-xs font-medium text-muted-foreground">
+        {filtered.length} builder{filtered.length !== 1 ? 's' : ''} matched
+      </p>
 
       {loading ? (
         <Skeletons />
       ) : filtered.length === 0 ? (
-        <EmptyState message="No builders match your search" />
+        <EmptyState message="No builders match your filters" />
       ) : (
         <div className="space-y-3">
           {filtered.map((b, i) => (
@@ -149,16 +226,29 @@ function BuilderCard({ builder, variant, index }: { builder: Builder; variant: '
             </p>
           </div>
         </div>
-        {builder.linkedin_twitter && (
-          <span className="p-1.5 rounded-lg hover:bg-muted transition-colors" onClick={(e) => { e.preventDefault(); window.open(builder.linkedin_twitter!, '_blank'); }}>
-            <ExternalLink className="h-4 w-4 text-muted-foreground" />
-          </span>
-        )}
+        <div className="flex items-center gap-2">
+          {builder.score > 0 && (
+            <span className="text-xs font-bold text-primary tabular-nums">{builder.score}</span>
+          )}
+          {builder.linkedin_twitter && (
+            <span className="p-1.5 rounded-lg hover:bg-muted transition-colors" onClick={(e) => { e.preventDefault(); window.open(builder.linkedin_twitter!, '_blank'); }}>
+              <ExternalLink className="h-4 w-4 text-muted-foreground" />
+            </span>
+          )}
+        </div>
       </div>
       <p className="text-sm text-muted-foreground line-clamp-2 leading-relaxed">{builder.what_building}</p>
-      <div className="pt-1">
-        <span className="inline-flex items-center gap-1 text-xs font-bold text-primary">
-          View profile <ArrowRight className="h-3 w-3" />
+      <div className="flex items-center gap-2 pt-1">
+        {builder.sector && (
+          <span className="text-[10px] px-2 py-0.5 rounded-full bg-primary/10 text-primary font-medium">{builder.sector}</span>
+        )}
+        {variant === 'invest' && builder.funding_path && (
+          <span className="text-[10px] px-2 py-0.5 rounded-full bg-accent text-accent-foreground font-medium">
+            {pathLabels[builder.funding_path] || builder.funding_path}
+          </span>
+        )}
+        <span className="ml-auto inline-flex items-center gap-1 text-xs font-bold text-primary">
+          View <ArrowRight className="h-3 w-3" />
         </span>
       </div>
     </Link>
