@@ -19,11 +19,14 @@ export type Database = {
           country: string
           created_at: string
           email: string
+          funding_path: string | null
           id: string
           linkedin_twitter: string | null
           monthly_income: string | null
           name: string
           proof_of_work: string | null
+          score: number | null
+          sector: string | null
           status: string
           what_building: string
           what_would_build: string
@@ -33,11 +36,14 @@ export type Database = {
           country: string
           created_at?: string
           email: string
+          funding_path?: string | null
           id?: string
           linkedin_twitter?: string | null
           monthly_income?: string | null
           name: string
           proof_of_work?: string | null
+          score?: number | null
+          sector?: string | null
           status?: string
           what_building: string
           what_would_build: string
@@ -47,11 +53,14 @@ export type Database = {
           country?: string
           created_at?: string
           email?: string
+          funding_path?: string | null
           id?: string
           linkedin_twitter?: string | null
           monthly_income?: string | null
           name?: string
           proof_of_work?: string | null
+          score?: number | null
+          sector?: string | null
           status?: string
           what_building?: string
           what_would_build?: string

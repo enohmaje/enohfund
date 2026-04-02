@@ -26,7 +26,7 @@ export default function MobileProfile() {
           ) : (
             <>
               <p className="font-semibold text-foreground">Guest</p>
-              <Link to="/auth" className="text-xs font-semibold text-primary">Sign in →</Link>
+              <Link to="/m/auth" className="text-xs font-semibold text-primary">Sign in →</Link>
             </>
           )}
         </div>

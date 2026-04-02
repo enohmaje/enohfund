@@ -15,6 +15,8 @@ import MobileGrants from "./pages/mobile/MobileGrants";
 import MobileUpdates from "./pages/mobile/MobileUpdates";
 import MobileApply from "./pages/mobile/MobileApply";
 import MobileProfile from "./pages/mobile/MobileProfile";
+import MobileAuth from "./pages/mobile/MobileAuth";
+import MobileScoreboard from "./pages/mobile/MobileScoreboard";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -31,6 +33,9 @@ const App = () => (
               {/* Redirect root to mobile */}
               <Route path="/" element={<Navigate to="/m" replace />} />
 
+              {/* Auth */}
+              <Route path="/m/auth" element={<MobileAuth />} />
+
               {/* Mobile Routes */}
               <Route path="/m" element={<MobileLayout />}>
                 <Route index element={<MobileHome />} />
@@ -40,6 +45,7 @@ const App = () => (
                 <Route path="updates" element={<MobileUpdates />} />
                 <Route path="apply" element={<MobileApply />} />
                 <Route path="profile" element={<MobileProfile />} />
+                <Route path="scoreboard" element={<MobileScoreboard />} />
               </Route>
 
               <Route path="*" element={<NotFound />} />

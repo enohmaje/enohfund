@@ -1,6 +1,7 @@
 import { useUserRole } from '@/hooks/useUserRole';
+import { useAuth } from '@/hooks/useAuth';
 import { Link } from 'react-router-dom';
-import { ArrowRight, TrendingUp, Users, DollarSign, Rocket, Target, BarChart3, Heart, Zap, Clock, Sparkles } from 'lucide-react';
+import { ArrowRight, TrendingUp, Users, DollarSign, Rocket, Target, BarChart3, Heart, Zap, Clock, Sparkles, Award, Trophy, UserPlus } from 'lucide-react';
 
 export default function MobileHome() {
   const { isBuilder } = useUserRole();
@@ -8,9 +9,11 @@ export default function MobileHome() {
 }
 
 function BuilderHome() {
+  const { user } = useAuth();
+
   return (
     <div className="px-4 py-6 space-y-6">
-      {/* Hero — dark gradient card */}
+      {/* Hero */}
       <div className="rounded-2xl gradient-hero p-6 space-y-3 animate-fade-in shadow-card">
         <div className="flex items-center gap-2">
           <div className="h-8 w-8 rounded-full gradient-primary flex items-center justify-center shadow-glow">
@@ -26,6 +29,21 @@ function BuilderHome() {
         </p>
       </div>
 
+      {/* Auth prompt if not signed in */}
+      {!user && (
+        <Link
+          to="/m/auth"
+          className="flex items-center gap-3 rounded-2xl border-2 border-dashed border-primary/30 p-4 press animate-slide-up"
+        >
+          <UserPlus className="h-5 w-5 text-primary" />
+          <div className="flex-1">
+            <p className="font-semibold text-sm text-foreground">Sign in to track your progress</p>
+            <p className="text-xs text-muted-foreground">Create an account or sign in</p>
+          </div>
+          <ArrowRight className="h-4 w-4 text-primary" />
+        </Link>
+      )}
+
       {/* Status card */}
       <div className="rounded-2xl border border-primary/20 bg-primary/5 p-5 space-y-3 animate-slide-up" style={{ animationDelay: '0.1s' }}>
         <div className="flex items-center gap-2">
@@ -35,21 +53,18 @@ function BuilderHome() {
         <p className="text-sm text-muted-foreground leading-relaxed">
           Submit your application for talent-first funding — no equity, no debt.
         </p>
-        <Link
-          to="/m/apply"
-          className="inline-flex items-center gap-2 text-sm font-bold text-primary press"
-        >
+        <Link to="/m/apply" className="inline-flex items-center gap-2 text-sm font-bold text-primary press">
           Apply now <ArrowRight className="h-4 w-4" />
         </Link>
       </div>
 
-      {/* Quick actions grid */}
+      {/* Quick actions */}
       <div className="grid grid-cols-2 gap-3">
         {[
           { icon: Target, label: 'Application', desc: 'Check status', to: '/m/apply', delay: '0.15s' },
           { icon: BarChart3, label: 'Updates', desc: 'Latest news', to: '/m/updates', delay: '0.2s' },
           { icon: Users, label: 'Community', desc: 'Fellow builders', to: '/m/builders', delay: '0.25s' },
-          { icon: Zap, label: 'Grants', desc: 'Find funding', to: '/m/grants', delay: '0.3s' },
+          { icon: Trophy, label: 'Scoreboard', desc: 'Rankings', to: '/m/scoreboard', delay: '0.3s' },
         ].map((item) => (
           <Link
             key={item.label}
@@ -66,15 +81,31 @@ function BuilderHome() {
         ))}
       </div>
 
-      {/* Builder tips */}
-      <div className="animate-slide-up" style={{ animationDelay: '0.35s' }}>
+      {/* Grants button */}
+      <Link
+        to="/m/grants"
+        className="flex items-center justify-between rounded-2xl gradient-primary p-5 shadow-glow press animate-slide-up"
+        style={{ animationDelay: '0.35s' }}
+      >
+        <div className="flex items-center gap-3">
+          <Award className="h-6 w-6 text-primary-foreground" />
+          <div>
+            <p className="font-bold text-primary-foreground">Grants & Funding</p>
+            <p className="text-xs text-primary-foreground/70">Browse opportunities for African founders</p>
+          </div>
+        </div>
+        <ArrowRight className="h-5 w-5 text-primary-foreground" />
+      </Link>
+
+      {/* Tips */}
+      <div className="animate-slide-up" style={{ animationDelay: '0.4s' }}>
         <h2 className="font-display text-lg text-foreground mb-3">Tips for Builders</h2>
         <div className="space-y-2.5">
           {[
             { title: 'Complete your profile', desc: 'Strong applications get noticed faster' },
             { title: 'Show proof of work', desc: 'Demos & prototypes make a big difference' },
             { title: 'Stay active', desc: 'Post updates to build funder confidence' },
-          ].map((tip, i) => (
+          ].map((tip) => (
             <div key={tip.title} className="flex gap-3 rounded-2xl border border-border bg-card p-3.5 press">
               <div className="h-8 w-8 rounded-xl bg-accent flex items-center justify-center shrink-0">
                 <Clock className="h-4 w-4 text-accent-foreground" />
@@ -92,9 +123,11 @@ function BuilderHome() {
 }
 
 function FunderHome() {
+  const { user } = useAuth();
+
   return (
     <div className="px-4 py-6 space-y-6">
-      {/* Hero — dark gradient card */}
+      {/* Hero */}
       <div className="rounded-2xl gradient-hero p-6 space-y-3 animate-fade-in shadow-card">
         <div className="flex items-center gap-2">
           <div className="h-8 w-8 rounded-full gradient-primary flex items-center justify-center shadow-glow">
@@ -110,7 +143,22 @@ function FunderHome() {
         </p>
       </div>
 
-      {/* Browse CTA */}
+      {/* Auth prompt */}
+      {!user && (
+        <Link
+          to="/m/auth"
+          className="flex items-center gap-3 rounded-2xl border-2 border-dashed border-primary/30 p-4 press animate-slide-up"
+        >
+          <UserPlus className="h-5 w-5 text-primary" />
+          <div className="flex-1">
+            <p className="font-semibold text-sm text-foreground">Sign in to start funding</p>
+            <p className="text-xs text-muted-foreground">Create an account or sign in</p>
+          </div>
+          <ArrowRight className="h-4 w-4 text-primary" />
+        </Link>
+      )}
+
+      {/* Browse builders CTA */}
       <Link
         to="/m/builders"
         className="flex items-center justify-between rounded-2xl gradient-primary p-5 shadow-glow press animate-slide-up"
@@ -123,8 +171,24 @@ function FunderHome() {
         <ArrowRight className="h-6 w-6 text-primary-foreground" />
       </Link>
 
+      {/* Scoreboard link */}
+      <Link
+        to="/m/scoreboard"
+        className="flex items-center gap-3 rounded-2xl border border-border bg-card p-4 press lift animate-slide-up"
+        style={{ animationDelay: '0.15s' }}
+      >
+        <div className="h-10 w-10 rounded-xl bg-primary/10 flex items-center justify-center">
+          <Trophy className="h-5 w-5 text-primary" />
+        </div>
+        <div className="flex-1">
+          <p className="font-semibold text-sm text-foreground">Builder Scoreboard</p>
+          <p className="text-xs text-muted-foreground">See top-ranked builders by performance</p>
+        </div>
+        <ArrowRight className="h-4 w-4 text-muted-foreground" />
+      </Link>
+
       {/* Impact stats */}
-      <div className="animate-slide-up" style={{ animationDelay: '0.15s' }}>
+      <div className="animate-slide-up" style={{ animationDelay: '0.2s' }}>
         <h2 className="font-display text-lg text-foreground mb-3">Your Impact</h2>
         <div className="grid grid-cols-3 gap-2.5">
           {[
@@ -142,7 +206,7 @@ function FunderHome() {
       </div>
 
       {/* Why fund */}
-      <div className="animate-slide-up" style={{ animationDelay: '0.2s' }}>
+      <div className="animate-slide-up" style={{ animationDelay: '0.25s' }}>
         <h2 className="font-display text-lg text-foreground mb-3">Why Fund on Enoh</h2>
         <div className="space-y-2.5">
           {[
@@ -167,7 +231,7 @@ function FunderHome() {
       <Link
         to="/m/apply"
         className="block rounded-2xl border-2 border-dashed border-primary/30 p-5 text-center press animate-slide-up"
-        style={{ animationDelay: '0.25s' }}
+        style={{ animationDelay: '0.3s' }}
       >
         <p className="font-semibold text-foreground">Become a Funder</p>
         <p className="text-sm text-muted-foreground mt-1">Join 18 funders backing the next generation</p>
