@@ -68,6 +68,41 @@ export type Database = {
         }
         Relationships: []
       }
+      builder_updates: {
+        Row: {
+          builder_application_id: string
+          content: string
+          created_at: string
+          id: string
+          title: string
+          user_id: string
+        }
+        Insert: {
+          builder_application_id: string
+          content: string
+          created_at?: string
+          id?: string
+          title: string
+          user_id: string
+        }
+        Update: {
+          builder_application_id?: string
+          content?: string
+          created_at?: string
+          id?: string
+          title?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "builder_updates_builder_application_id_fkey"
+            columns: ["builder_application_id"]
+            isOneToOne: false
+            referencedRelation: "builder_applications"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       email_subscribers: {
         Row: {
           created_at: string
@@ -124,6 +159,44 @@ export type Database = {
           why_interested?: string
         }
         Relationships: []
+      }
+      funding_commitments: {
+        Row: {
+          amount: number
+          builder_application_id: string
+          created_at: string
+          funder_user_id: string
+          funding_path: string
+          id: string
+          status: string
+        }
+        Insert: {
+          amount?: number
+          builder_application_id: string
+          created_at?: string
+          funder_user_id: string
+          funding_path: string
+          id?: string
+          status?: string
+        }
+        Update: {
+          amount?: number
+          builder_application_id?: string
+          created_at?: string
+          funder_user_id?: string
+          funding_path?: string
+          id?: string
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "funding_commitments_builder_application_id_fkey"
+            columns: ["builder_application_id"]
+            isOneToOne: false
+            referencedRelation: "builder_applications"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       grants: {
         Row: {
