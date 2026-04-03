@@ -1,7 +1,9 @@
+import { useState, useEffect } from 'react';
 import { useUserRole } from '@/hooks/useUserRole';
 import { useAuth } from '@/hooks/useAuth';
+import { supabase } from '@/integrations/supabase/client';
 import { Link } from 'react-router-dom';
-import { ArrowRight, TrendingUp, Users, DollarSign, Rocket, Target, BarChart3, Heart, Zap, Clock, Sparkles, Award, Trophy, UserPlus } from 'lucide-react';
+import { ArrowRight, TrendingUp, Users, DollarSign, Rocket, Target, BarChart3, Heart, Zap, Clock, Sparkles, Award, Trophy, UserPlus, Bot } from 'lucide-react';
 
 export default function MobileHome() {
   const { isBuilder } = useUserRole();
@@ -29,12 +31,8 @@ function BuilderHome() {
         </p>
       </div>
 
-      {/* Auth prompt if not signed in */}
       {!user && (
-        <Link
-          to="/m/auth"
-          className="flex items-center gap-3 rounded-2xl border-2 border-dashed border-primary/30 p-4 press animate-slide-up"
-        >
+        <Link to="/m/auth" className="flex items-center gap-3 rounded-2xl border-2 border-dashed border-primary/30 p-4 press animate-slide-up">
           <UserPlus className="h-5 w-5 text-primary" />
           <div className="flex-1">
             <p className="font-semibold text-sm text-foreground">Sign in to track your progress</p>
@@ -81,6 +79,24 @@ function BuilderHome() {
         ))}
       </div>
 
+      {/* AI Assistant */}
+      <Link
+        to="/m/ai"
+        className="flex items-center justify-between rounded-2xl border border-border bg-card p-5 press lift animate-slide-up"
+        style={{ animationDelay: '0.32s' }}
+      >
+        <div className="flex items-center gap-3">
+          <div className="h-10 w-10 rounded-xl gradient-primary flex items-center justify-center shadow-glow">
+            <Bot className="h-5 w-5 text-primary-foreground" />
+          </div>
+          <div>
+            <p className="font-semibold text-sm text-foreground">AI Assistant</p>
+            <p className="text-xs text-muted-foreground">Grant writing & brand building</p>
+          </div>
+        </div>
+        <ArrowRight className="h-4 w-4 text-muted-foreground" />
+      </Link>
+
       {/* Grants button */}
       <Link
         to="/m/grants"
@@ -124,6 +140,24 @@ function BuilderHome() {
 
 function FunderHome() {
   const { user } = useAuth();
+  const [stats, setStats] = useState({ totalFunded: 0, buildersCount: 0, rounds: 0 });
+  const [loadingStats, setLoadingStats] = useState(true);
+
+  useEffect(() => {
+    if (!user) { setLoadingStats(false); return; }
+    supabase
+      .from('funding_commitments')
+      .select('amount, builder_application_id')
+      .eq('funder_user_id', user.id)
+      .then(({ data }) => {
+        if (data && data.length > 0) {
+          const totalFunded = data.reduce((sum, c) => sum + (c.amount || 0), 0);
+          const uniqueBuilders = new Set(data.map(c => c.builder_application_id)).size;
+          setStats({ totalFunded, buildersCount: uniqueBuilders, rounds: data.length });
+        }
+        setLoadingStats(false);
+      });
+  }, [user]);
 
   return (
     <div className="px-4 py-6 space-y-6">
@@ -143,12 +177,8 @@ function FunderHome() {
         </p>
       </div>
 
-      {/* Auth prompt */}
       {!user && (
-        <Link
-          to="/m/auth"
-          className="flex items-center gap-3 rounded-2xl border-2 border-dashed border-primary/30 p-4 press animate-slide-up"
-        >
+        <Link to="/m/auth" className="flex items-center gap-3 rounded-2xl border-2 border-dashed border-primary/30 p-4 press animate-slide-up">
           <UserPlus className="h-5 w-5 text-primary" />
           <div className="flex-1">
             <p className="font-semibold text-sm text-foreground">Sign in to start funding</p>
@@ -187,14 +217,14 @@ function FunderHome() {
         <ArrowRight className="h-4 w-4 text-muted-foreground" />
       </Link>
 
-      {/* Impact stats */}
+      {/* Impact stats — real data */}
       <div className="animate-slide-up" style={{ animationDelay: '0.2s' }}>
         <h2 className="font-display text-lg text-foreground mb-3">Your Impact</h2>
         <div className="grid grid-cols-3 gap-2.5">
           {[
-            { icon: DollarSign, value: '$120K', label: 'Funded' },
-            { icon: Users, value: '24', label: 'Builders' },
-            { icon: TrendingUp, value: '3', label: 'Rounds' },
+            { icon: DollarSign, value: loadingStats ? '...' : `$${stats.totalFunded.toLocaleString()}`, label: 'Funded' },
+            { icon: Users, value: loadingStats ? '...' : String(stats.buildersCount), label: 'Builders' },
+            { icon: TrendingUp, value: loadingStats ? '...' : String(stats.rounds), label: 'Rounds' },
           ].map((stat) => (
             <div key={stat.label} className="rounded-2xl border border-border bg-card p-3.5 text-center press">
               <stat.icon className="h-4 w-4 text-primary mx-auto mb-1.5" />
@@ -234,7 +264,7 @@ function FunderHome() {
         style={{ animationDelay: '0.3s' }}
       >
         <p className="font-semibold text-foreground">Become a Funder</p>
-        <p className="text-sm text-muted-foreground mt-1">Join 18 funders backing the next generation</p>
+        <p className="text-sm text-muted-foreground mt-1">Join funders backing the next generation</p>
         <span className="inline-flex items-center gap-1 text-sm font-bold text-primary mt-2">
           Apply now <ArrowRight className="h-4 w-4" />
         </span>
