@@ -17,6 +17,7 @@ import MobileApply from "./pages/mobile/MobileApply";
 import MobileProfile from "./pages/mobile/MobileProfile";
 import MobileAuth from "./pages/mobile/MobileAuth";
 import MobileScoreboard from "./pages/mobile/MobileScoreboard";
+import MobileAIAssistant from "./pages/mobile/MobileAIAssistant";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
