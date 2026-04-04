@@ -1,0 +1,325 @@
+import { useState, useEffect } from 'react';
+import { supabase } from '@/integrations/supabase/client';
+import { useAuth } from '@/hooks/useAuth';
+import { useToast } from '@/hooks/use-toast';
+import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
+import { Label } from '@/components/ui/label';
+import { Button } from '@/components/ui/button';
+import { Link } from 'react-router-dom';
+import {
+  FileText, Edit3, Save, X, Loader2, ArrowRight,
+  Send, Plus, Trash2, ChevronDown, ChevronUp,
+} from 'lucide-react';
+import { format } from 'date-fns';
+
+interface Application {
+  id: string;
+  name: string;
+  email: string;
+  country: string;
+  what_building: string;
+  what_would_build: string;
+  why_funding: string;
+  linkedin_twitter: string | null;
+  sector: string | null;
+  funding_path: string | null;
+  status: string;
+  created_at: string;
+}
+
+interface BuilderUpdate {
+  id: string;
+  title: string;
+  content: string;
+  created_at: string;
+}
+
+export default function BuilderApplicationManager() {
+  const { user } = useAuth();
+  const { toast } = useToast();
+
+  const [application, setApplication] = useState<Application | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [editing, setEditing] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [editData, setEditData] = useState<Partial<Application>>({});
+  const [expanded, setExpanded] = useState(false);
+
+  // Updates state
+  const [updates, setUpdates] = useState<BuilderUpdate[]>([]);
+  const [showUpdateForm, setShowUpdateForm] = useState(false);
+  const [updateTitle, setUpdateTitle] = useState('');
+  const [updateContent, setUpdateContent] = useState('');
+  const [posting, setPosting] = useState(false);
+
+  useEffect(() => {
+    if (!user?.email) { setLoading(false); return; }
+    loadApplication();
+  }, [user]);
+
+  const loadApplication = async () => {
+    if (!user?.email) return;
+    const { data } = await supabase
+      .from('builder_applications')
+      .select('*')
+      .eq('email', user.email)
+      .limit(1)
+      .maybeSingle();
+
+    setApplication(data);
+    if (data) loadUpdates(data.id);
+    setLoading(false);
+  };
+
+  const loadUpdates = async (appId: string) => {
+    const { data } = await supabase
+      .from('builder_updates')
+      .select('id, title, content, created_at')
+      .eq('builder_application_id', appId)
+      .eq('user_id', user!.id)
+      .order('created_at', { ascending: false });
+    setUpdates(data || []);
+  };
+
+  const startEdit = () => {
+    if (!application) return;
+    setEditData({
+      what_building: application.what_building,
+      what_would_build: application.what_would_build,
+      why_funding: application.why_funding,
+      linkedin_twitter: application.linkedin_twitter,
+      country: application.country,
+    });
+    setEditing(true);
+  };
+
+  const saveEdit = async () => {
+    if (!application) return;
+    setSaving(true);
+    const { error } = await supabase
+      .from('builder_applications')
+      .update({
+        what_building: editData.what_building,
+        what_would_build: editData.what_would_build,
+        why_funding: editData.why_funding,
+        linkedin_twitter: editData.linkedin_twitter || null,
+        country: editData.country,
+      })
+      .eq('id', application.id);
+    setSaving(false);
+    if (error) {
+      toast({ title: 'Error', description: error.message, variant: 'destructive' });
+    } else {
+      toast({ title: 'Application updated!' });
+      setEditing(false);
+      loadApplication();
+    }
+  };
+
+  const postUpdate = async () => {
+    if (!updateTitle.trim() || !updateContent.trim() || !application || !user) return;
+    setPosting(true);
+    const { error } = await supabase.from('builder_updates').insert({
+      builder_application_id: application.id,
+      user_id: user.id,
+      title: updateTitle.trim(),
+      content: updateContent.trim(),
+    });
+    setPosting(false);
+    if (error) {
+      toast({ title: 'Error', description: error.message, variant: 'destructive' });
+    } else {
+      toast({ title: 'Update posted!' });
+      setUpdateTitle('');
+      setUpdateContent('');
+      setShowUpdateForm(false);
+      loadUpdates(application.id);
+    }
+  };
+
+  const deleteUpdate = async (id: string) => {
+    await supabase.from('builder_updates').delete().eq('id', id);
+    if (application) loadUpdates(application.id);
+  };
+
+  if (loading) {
+    return <div className="h-24 rounded-2xl bg-muted animate-pulse" />;
+  }
+
+  // No application yet — show CTA
+  if (!application) {
+    return (
+      <div className="rounded-2xl border border-border bg-card p-5 space-y-3">
+        <div className="flex items-center gap-2">
+          <FileText className="h-4 w-4 text-primary" />
+          <h2 className="font-semibold text-foreground text-sm">Builder Application</h2>
+        </div>
+        <p className="text-sm text-muted-foreground">You haven't submitted an application yet.</p>
+        <Link
+          to="/m/apply"
+          className="inline-flex items-center gap-1.5 text-sm font-bold text-primary press"
+        >
+          Apply now <ArrowRight className="h-4 w-4" />
+        </Link>
+      </div>
+    );
+  }
+
+  const statusColor = application.status === 'approved'
+    ? 'bg-primary/10 text-primary'
+    : application.status === 'pending'
+    ? 'bg-accent text-accent-foreground'
+    : 'bg-destructive/10 text-destructive';
+
+  return (
+    <div className="space-y-3">
+      {/* Application card */}
+      <div className="rounded-2xl border border-border bg-card p-4 space-y-3">
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-2">
+            <FileText className="h-4 w-4 text-primary" />
+            <h2 className="font-semibold text-foreground text-sm">Your Application</h2>
+          </div>
+          <span className={`text-[10px] px-2 py-0.5 rounded-full font-medium capitalize ${statusColor}`}>
+            {application.status}
+          </span>
+        </div>
+
+        {editing ? (
+          <div className="space-y-3">
+            <Field label="Country" value={editData.country || ''} onChange={(v) => setEditData({ ...editData, country: v })} />
+            <Field label="LinkedIn / Twitter" value={editData.linkedin_twitter || ''} onChange={(v) => setEditData({ ...editData, linkedin_twitter: v })} />
+            <FieldArea label="What are you building?" value={editData.what_building || ''} onChange={(v) => setEditData({ ...editData, what_building: v })} />
+            <FieldArea label="What would you build with funding?" value={editData.what_would_build || ''} onChange={(v) => setEditData({ ...editData, what_would_build: v })} />
+            <FieldArea label="Why do you need funding?" value={editData.why_funding || ''} onChange={(v) => setEditData({ ...editData, why_funding: v })} />
+            <div className="flex gap-2">
+              <Button onClick={saveEdit} disabled={saving} className="flex-1 h-10 rounded-xl gradient-primary shadow-glow press text-sm font-semibold">
+                {saving ? <Loader2 className="h-4 w-4 animate-spin mr-1" /> : <Save className="h-4 w-4 mr-1" />}
+                Save
+              </Button>
+              <Button variant="outline" onClick={() => setEditing(false)} className="h-10 rounded-xl press">
+                <X className="h-4 w-4" />
+              </Button>
+            </div>
+          </div>
+        ) : (
+          <>
+            <button onClick={() => setExpanded(!expanded)} className="w-full text-left">
+              <p className="text-sm text-muted-foreground line-clamp-2">{application.what_building}</p>
+              <span className="inline-flex items-center gap-1 text-xs text-primary font-medium mt-1">
+                {expanded ? 'Less' : 'More'} {expanded ? <ChevronUp className="h-3 w-3" /> : <ChevronDown className="h-3 w-3" />}
+              </span>
+            </button>
+
+            {expanded && (
+              <div className="space-y-2 text-sm animate-fade-in">
+                <Detail label="Country" value={application.country} />
+                <Detail label="What you'd build" value={application.what_would_build} />
+                <Detail label="Why funding" value={application.why_funding} />
+                {application.linkedin_twitter && <Detail label="Profile" value={application.linkedin_twitter} />}
+                <p className="text-[10px] text-muted-foreground">
+                  Applied {format(new Date(application.created_at), 'MMM d, yyyy')}
+                </p>
+              </div>
+            )}
+
+            <button onClick={startEdit} className="inline-flex items-center gap-1.5 text-xs font-semibold text-primary press">
+              <Edit3 className="h-3.5 w-3.5" /> Edit application
+            </button>
+          </>
+        )}
+      </div>
+
+      {/* Updates section — only for approved builders */}
+      {application.status === 'approved' && (
+        <div className="space-y-2.5">
+          <div className="flex items-center justify-between">
+            <h3 className="font-semibold text-foreground text-sm">Your Updates</h3>
+            <button
+              onClick={() => setShowUpdateForm(!showUpdateForm)}
+              className="h-7 w-7 rounded-full gradient-primary flex items-center justify-center shadow-glow press"
+            >
+              {showUpdateForm ? <X className="h-3.5 w-3.5 text-primary-foreground" /> : <Plus className="h-3.5 w-3.5 text-primary-foreground" />}
+            </button>
+          </div>
+
+          {showUpdateForm && (
+            <div className="rounded-2xl border border-primary/20 bg-primary/5 p-4 space-y-3 animate-fade-in">
+              <Input
+                placeholder="Update title"
+                value={updateTitle}
+                onChange={(e) => setUpdateTitle(e.target.value)}
+                className="rounded-xl h-10 bg-card border-border/60"
+              />
+              <Textarea
+                placeholder="Share your progress, milestones, learnings..."
+                value={updateContent}
+                onChange={(e) => setUpdateContent(e.target.value)}
+                className="rounded-xl bg-card border-border/60 min-h-[100px]"
+              />
+              <Button
+                onClick={postUpdate}
+                disabled={posting || !updateTitle.trim() || !updateContent.trim()}
+                className="w-full h-10 rounded-xl font-semibold text-sm gradient-primary shadow-glow press"
+              >
+                <Send className="h-4 w-4 mr-2" />
+                {posting ? 'Posting...' : 'Post Update'}
+              </Button>
+            </div>
+          )}
+
+          {updates.length === 0 ? (
+            <p className="text-xs text-muted-foreground text-center py-4">
+              No updates yet — share your progress with funders!
+            </p>
+          ) : (
+            <div className="space-y-2">
+              {updates.map((u) => (
+                <div key={u.id} className="rounded-2xl border border-border bg-card p-3.5 space-y-1">
+                  <div className="flex items-start justify-between">
+                    <div className="flex-1 min-w-0">
+                      <h4 className="text-sm font-semibold text-foreground truncate">{u.title}</h4>
+                      <p className="text-[10px] text-muted-foreground">{format(new Date(u.created_at), 'MMM d, yyyy')}</p>
+                    </div>
+                    <button onClick={() => deleteUpdate(u.id)} className="p-1 rounded-lg hover:bg-destructive/10 transition-colors press">
+                      <Trash2 className="h-3.5 w-3.5 text-muted-foreground hover:text-destructive" />
+                    </button>
+                  </div>
+                  <p className="text-xs text-muted-foreground line-clamp-2 leading-relaxed">{u.content}</p>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function Field({ label, value, onChange }: { label: string; value: string; onChange: (v: string) => void }) {
+  return (
+    <div className="space-y-1">
+      <Label className="text-xs font-semibold">{label}</Label>
+      <Input value={value} onChange={(e) => onChange(e.target.value)} className="rounded-xl h-10 bg-card border-border/60" />
+    </div>
+  );
+}
+
+function FieldArea({ label, value, onChange }: { label: string; value: string; onChange: (v: string) => void }) {
+  return (
+    <div className="space-y-1">
+      <Label className="text-xs font-semibold">{label}</Label>
+      <Textarea value={value} onChange={(e) => onChange(e.target.value)} className="rounded-xl bg-card border-border/60 min-h-[80px]" />
+    </div>
+  );
+}
+
+function Detail({ label, value }: { label: string; value: string }) {
+  return (
+    <div>
+      <p className="text-[10px] font-semibold text-muted-foreground uppercase tracking-widest">{label}</p>
+      <p className="text-muted-foreground leading-relaxed">{value}</p>
+    </div>
+  );
+}
