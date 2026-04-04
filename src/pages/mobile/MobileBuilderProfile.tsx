@@ -84,6 +84,14 @@ export default function MobileBuilderProfile() {
     if (error) {
       toast({ title: 'Error', description: error.message, variant: 'destructive' });
     } else {
+      // Notify the builder
+      if (builder) {
+        await supabase.from('notifications').insert({
+          user_email: (builder as any).email || '',
+          title: '🎉 New funding commitment!',
+          message: `A funder has committed $1,000 to back you via ${PATHS.find(p => p.key === selectedPath)?.label}`,
+        });
+      }
       setCommitted(true);
       setCommitCount(c => c + 1);
       toast({ title: '🎉 Funding committed!', description: `You backed ${builder?.name} via ${PATHS.find(p => p.key === selectedPath)?.label}` });
