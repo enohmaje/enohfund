@@ -10,6 +10,7 @@ import { format } from 'date-fns';
 interface BuilderProfile {
   id: string;
   name: string;
+  email: string;
   what_building: string;
   what_would_build: string;
   why_funding: string;
@@ -53,7 +54,7 @@ export default function MobileBuilderProfile() {
   useEffect(() => {
     if (!id) return;
     Promise.all([
-      supabase.from('builder_applications').select('*').eq('id', id).eq('status', 'approved').single(),
+      supabase.from('builder_applications').select('*, email').eq('id', id).eq('status', 'approved').single(),
       supabase.from('builder_updates').select('id, title, content, created_at').eq('builder_application_id', id).order('created_at', { ascending: false }).limit(5),
       supabase.from('funding_commitments').select('id').eq('builder_application_id', id),
     ]).then(([b, u, c]) => {
@@ -84,6 +85,14 @@ export default function MobileBuilderProfile() {
     if (error) {
       toast({ title: 'Error', description: error.message, variant: 'destructive' });
     } else {
+      // Notify the builder
+      if (builder) {
+        await supabase.from('notifications').insert({
+          user_email: builder.email,
+          title: '🎉 New funding commitment!',
+          message: `A funder has committed $1,000 to back you via ${PATHS.find(p => p.key === selectedPath)?.label}`,
+        });
+      }
       setCommitted(true);
       setCommitCount(c => c + 1);
       toast({ title: '🎉 Funding committed!', description: `You backed ${builder?.name} via ${PATHS.find(p => p.key === selectedPath)?.label}` });
