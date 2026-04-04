@@ -10,6 +10,7 @@ import { format } from 'date-fns';
 interface BuilderProfile {
   id: string;
   name: string;
+  email: string;
   what_building: string;
   what_would_build: string;
   why_funding: string;
