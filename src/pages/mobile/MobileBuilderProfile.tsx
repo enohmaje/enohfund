@@ -53,7 +53,7 @@ export default function MobileBuilderProfile() {
   useEffect(() => {
     if (!id) return;
     Promise.all([
-      supabase.from('builder_applications').select('*').eq('id', id).eq('status', 'approved').single(),
+      supabase.from('builder_applications').select('*, email').eq('id', id).eq('status', 'approved').single(),
       supabase.from('builder_updates').select('id, title, content, created_at').eq('builder_application_id', id).order('created_at', { ascending: false }).limit(5),
       supabase.from('funding_commitments').select('id').eq('builder_application_id', id),
     ]).then(([b, u, c]) => {
