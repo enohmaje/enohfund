@@ -18,6 +18,7 @@ import MobileProfile from "./pages/mobile/MobileProfile";
 import MobileAuth from "./pages/mobile/MobileAuth";
 import MobileScoreboard from "./pages/mobile/MobileScoreboard";
 import MobileAIAssistant from "./pages/mobile/MobileAIAssistant";
+import MobileFunderDashboard from "./pages/mobile/MobileFunderDashboard";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -48,6 +49,7 @@ const App = () => (
                 <Route path="profile" element={<MobileProfile />} />
                 <Route path="scoreboard" element={<MobileScoreboard />} />
                 <Route path="ai" element={<MobileAIAssistant />} />
+                <Route path="portfolio" element={<MobileFunderDashboard />} />
               </Route>
 
               <Route path="*" element={<NotFound />} />

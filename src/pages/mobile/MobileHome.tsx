@@ -201,6 +201,26 @@ function FunderHome() {
         <ArrowRight className="h-6 w-6 text-primary-foreground" />
       </Link>
 
+      {/* Portfolio dashboard */}
+      {user && (
+        <Link
+          to="/m/portfolio"
+          className="flex items-center justify-between rounded-2xl border border-primary/20 bg-primary/5 p-5 press lift animate-slide-up"
+          style={{ animationDelay: '0.12s' }}
+        >
+          <div className="flex items-center gap-3">
+            <div className="h-10 w-10 rounded-xl gradient-primary flex items-center justify-center shadow-glow">
+              <BarChart3 className="h-5 w-5 text-primary-foreground" />
+            </div>
+            <div>
+              <p className="font-semibold text-sm text-foreground">Your Portfolio</p>
+              <p className="text-xs text-muted-foreground">Track commitments & builder progress</p>
+            </div>
+          </div>
+          <ArrowRight className="h-4 w-4 text-muted-foreground" />
+        </Link>
+      )}
+
       {/* Scoreboard link */}
       <Link
         to="/m/scoreboard"
