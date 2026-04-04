@@ -88,7 +88,7 @@ export default function MobileBuilderProfile() {
       // Notify the builder
       if (builder) {
         await supabase.from('notifications').insert({
-          user_email: (builder as any).email || '',
+          user_email: builder.email,
           title: '🎉 New funding commitment!',
           message: `A funder has committed $1,000 to back you via ${PATHS.find(p => p.key === selectedPath)?.label}`,
         });
