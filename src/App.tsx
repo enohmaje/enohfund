@@ -49,6 +49,7 @@ const App = () => (
                 <Route path="profile" element={<MobileProfile />} />
                 <Route path="scoreboard" element={<MobileScoreboard />} />
                 <Route path="ai" element={<MobileAIAssistant />} />
+                <Route path="portfolio" element={<MobileFunderDashboard />} />
               </Route>
 
               <Route path="*" element={<NotFound />} />
