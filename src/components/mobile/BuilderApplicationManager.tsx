@@ -203,6 +203,10 @@ export default function BuilderApplicationManager() {
             <FieldArea label="What are you building?" value={editData.what_building || ''} onChange={(v) => setEditData({ ...editData, what_building: v })} />
             <FieldArea label="What would you build with funding?" value={editData.what_would_build || ''} onChange={(v) => setEditData({ ...editData, what_would_build: v })} />
             <FieldArea label="Why do you need funding?" value={editData.why_funding || ''} onChange={(v) => setEditData({ ...editData, why_funding: v })} />
+            <Field label="Sector" value={editData.sector || ''} onChange={(v) => setEditData({ ...editData, sector: v })} />
+            <FieldArea label="Proof of Work" value={editData.proof_of_work || ''} onChange={(v) => setEditData({ ...editData, proof_of_work: v })} />
+            <Field label="Monthly Income" value={editData.monthly_income || ''} onChange={(v) => setEditData({ ...editData, monthly_income: v })} />
+            <Field label="Funding Path" value={editData.funding_path || ''} onChange={(v) => setEditData({ ...editData, funding_path: v })} />
             <div className="flex gap-2">
               <Button onClick={saveEdit} disabled={saving} className="flex-1 h-10 rounded-xl gradient-primary shadow-glow press text-sm font-semibold">
                 {saving ? <Loader2 className="h-4 w-4 animate-spin mr-1" /> : <Save className="h-4 w-4 mr-1" />}
