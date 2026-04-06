@@ -33,6 +33,10 @@ function BuilderApplyPage() {
       what_would_build: fd.get('what_would_build') as string,
       why_funding: fd.get('why_funding') as string,
       linkedin_twitter: (fd.get('linkedin_twitter') as string) || null,
+      sector: (fd.get('sector') as string) || null,
+      proof_of_work: (fd.get('proof_of_work') as string) || null,
+      monthly_income: (fd.get('monthly_income') as string) || null,
+      funding_path: (fd.get('funding_path') as string) || null,
     }]);
 
     setLoading(false);
