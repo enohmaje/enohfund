@@ -24,6 +24,8 @@ interface Application {
   linkedin_twitter: string | null;
   sector: string | null;
   funding_path: string | null;
+  proof_of_work: string | null;
+  monthly_income: string | null;
   status: string;
   created_at: string;
 }
@@ -90,6 +92,10 @@ export default function BuilderApplicationManager() {
       why_funding: application.why_funding,
       linkedin_twitter: application.linkedin_twitter,
       country: application.country,
+      sector: application.sector,
+      proof_of_work: application.proof_of_work,
+      monthly_income: application.monthly_income,
+      funding_path: application.funding_path,
     });
     setEditing(true);
   };
@@ -105,6 +111,10 @@ export default function BuilderApplicationManager() {
         why_funding: editData.why_funding,
         linkedin_twitter: editData.linkedin_twitter || null,
         country: editData.country,
+        sector: editData.sector || null,
+        proof_of_work: editData.proof_of_work || null,
+        monthly_income: editData.monthly_income || null,
+        funding_path: editData.funding_path || null,
       })
       .eq('id', application.id);
     setSaving(false);
@@ -193,6 +203,10 @@ export default function BuilderApplicationManager() {
             <FieldArea label="What are you building?" value={editData.what_building || ''} onChange={(v) => setEditData({ ...editData, what_building: v })} />
             <FieldArea label="What would you build with funding?" value={editData.what_would_build || ''} onChange={(v) => setEditData({ ...editData, what_would_build: v })} />
             <FieldArea label="Why do you need funding?" value={editData.why_funding || ''} onChange={(v) => setEditData({ ...editData, why_funding: v })} />
+            <Field label="Sector" value={editData.sector || ''} onChange={(v) => setEditData({ ...editData, sector: v })} />
+            <FieldArea label="Proof of Work" value={editData.proof_of_work || ''} onChange={(v) => setEditData({ ...editData, proof_of_work: v })} />
+            <Field label="Monthly Income" value={editData.monthly_income || ''} onChange={(v) => setEditData({ ...editData, monthly_income: v })} />
+            <Field label="Funding Path" value={editData.funding_path || ''} onChange={(v) => setEditData({ ...editData, funding_path: v })} />
             <div className="flex gap-2">
               <Button onClick={saveEdit} disabled={saving} className="flex-1 h-10 rounded-xl gradient-primary shadow-glow press text-sm font-semibold">
                 {saving ? <Loader2 className="h-4 w-4 animate-spin mr-1" /> : <Save className="h-4 w-4 mr-1" />}
@@ -218,6 +232,10 @@ export default function BuilderApplicationManager() {
                 <Detail label="What you'd build" value={application.what_would_build} />
                 <Detail label="Why funding" value={application.why_funding} />
                 {application.linkedin_twitter && <Detail label="Profile" value={application.linkedin_twitter} />}
+                {application.sector && <Detail label="Sector" value={application.sector} />}
+                {application.proof_of_work && <Detail label="Proof of Work" value={application.proof_of_work} />}
+                {application.monthly_income && <Detail label="Monthly Income" value={application.monthly_income} />}
+                {application.funding_path && <Detail label="Funding Path" value={application.funding_path} />}
                 <p className="text-[10px] text-muted-foreground">
                   Applied {format(new Date(application.created_at), 'MMM d, yyyy')}
                 </p>
