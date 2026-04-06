@@ -277,11 +277,26 @@ function FunderHome() {
         </div>
       </div>
 
+      {/* Funder preferences */}
+      {user && (
+        <Link
+          to="/m/funder-setup"
+          className="flex items-center justify-between rounded-2xl border border-border bg-card p-5 press lift animate-slide-up"
+          style={{ animationDelay: '0.3s' }}
+        >
+          <div>
+            <p className="font-semibold text-foreground">Investment Preferences</p>
+            <p className="text-sm text-muted-foreground mt-0.5">Set sectors, countries & funding paths</p>
+          </div>
+          <ArrowRight className="h-4 w-4 text-muted-foreground" />
+        </Link>
+      )}
+
       {/* Become a funder */}
       <Link
         to="/m/apply"
         className="block rounded-2xl border-2 border-dashed border-primary/30 p-5 text-center press animate-slide-up"
-        style={{ animationDelay: '0.3s' }}
+        style={{ animationDelay: '0.35s' }}
       >
         <p className="font-semibold text-foreground">Become a Funder</p>
         <p className="text-sm text-muted-foreground mt-1">Join funders backing the next generation</p>

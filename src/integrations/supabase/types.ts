@@ -160,6 +160,36 @@ export type Database = {
         }
         Relationships: []
       }
+      funder_preferences: {
+        Row: {
+          countries: string[] | null
+          created_at: string
+          funding_paths: string[] | null
+          id: string
+          min_score: number | null
+          sectors: string[] | null
+          user_id: string
+        }
+        Insert: {
+          countries?: string[] | null
+          created_at?: string
+          funding_paths?: string[] | null
+          id?: string
+          min_score?: number | null
+          sectors?: string[] | null
+          user_id: string
+        }
+        Update: {
+          countries?: string[] | null
+          created_at?: string
+          funding_paths?: string[] | null
+          id?: string
+          min_score?: number | null
+          sectors?: string[] | null
+          user_id?: string
+        }
+        Relationships: []
+      }
       funding_commitments: {
         Row: {
           amount: number
