@@ -91,6 +91,43 @@ function BuilderApplyPage() {
           <Label htmlFor="why_funding" className="text-sm font-semibold">Why do you need funding? *</Label>
           <Textarea id="why_funding" name="why_funding" rows={3} required placeholder="What's holding you back right now?" className="rounded-xl" />
         </div>
+
+        <p className="text-[10px] font-semibold text-muted-foreground uppercase tracking-widest pt-2">Profile details</p>
+
+        <div className="space-y-1.5">
+          <Label htmlFor="sector" className="text-sm font-semibold">Sector</Label>
+          <select id="sector" name="sector" className="flex h-11 w-full rounded-xl border border-input bg-card px-3 py-2 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+            <option value="">Select a sector</option>
+            <option value="Fintech">Fintech</option>
+            <option value="Healthtech">Healthtech</option>
+            <option value="Edtech">Edtech</option>
+            <option value="Agritech">Agritech</option>
+            <option value="E-commerce">E-commerce</option>
+            <option value="Logistics">Logistics</option>
+            <option value="Clean Energy">Clean Energy</option>
+            <option value="Creative Economy">Creative Economy</option>
+            <option value="SaaS">SaaS</option>
+            <option value="Other">Other</option>
+          </select>
+        </div>
+
+        <div className="space-y-1.5">
+          <Label htmlFor="proof_of_work" className="text-sm font-semibold">Proof of Work</Label>
+          <Textarea id="proof_of_work" name="proof_of_work" rows={3} placeholder="Links to your portfolio, projects, GitHub, demos, etc." className="rounded-xl" />
+        </div>
+
+        <Field label="Current Monthly Income" name="monthly_income" placeholder="e.g. $500, ₦200,000" />
+
+        <div className="space-y-1.5">
+          <Label htmlFor="funding_path" className="text-sm font-semibold">Preferred Funding Path</Label>
+          <select id="funding_path" name="funding_path" className="flex h-11 w-full rounded-xl border border-input bg-card px-3 py-2 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+            <option value="">Select a path</option>
+            <option value="fund_and_grow">Path A — Fund & Grow</option>
+            <option value="income_share">Path B — Income Share</option>
+            <option value="first_refusal">Path C — First Refusal</option>
+          </select>
+        </div>
+
         <Button type="submit" className="w-full h-12 rounded-xl font-semibold text-sm gradient-primary shadow-glow press" disabled={loading}>
           {loading ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <Rocket className="h-4 w-4 mr-2" />}
           Submit Application
