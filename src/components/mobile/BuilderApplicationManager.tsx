@@ -232,6 +232,10 @@ export default function BuilderApplicationManager() {
                 <Detail label="What you'd build" value={application.what_would_build} />
                 <Detail label="Why funding" value={application.why_funding} />
                 {application.linkedin_twitter && <Detail label="Profile" value={application.linkedin_twitter} />}
+                {application.sector && <Detail label="Sector" value={application.sector} />}
+                {application.proof_of_work && <Detail label="Proof of Work" value={application.proof_of_work} />}
+                {application.monthly_income && <Detail label="Monthly Income" value={application.monthly_income} />}
+                {application.funding_path && <Detail label="Funding Path" value={application.funding_path} />}
                 <p className="text-[10px] text-muted-foreground">
                   Applied {format(new Date(application.created_at), 'MMM d, yyyy')}
                 </p>
