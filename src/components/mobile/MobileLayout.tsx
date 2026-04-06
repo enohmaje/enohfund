@@ -1,6 +1,7 @@
 import { NavLink, Outlet } from 'react-router-dom';
 import { Home, Users, Newspaper, FileEdit, User } from 'lucide-react';
 import { useUserRole } from '@/hooks/useUserRole';
+import NotificationBell from './NotificationBell';
 
 const tabs = [
   { to: '/m', icon: Home, label: 'Home' },
@@ -21,12 +22,15 @@ export default function MobileLayout() {
           <span className="font-display text-xl tracking-tight text-foreground">
             enoh<span className="text-primary">.</span>
           </span>
-          <button
-            onClick={() => setMode(isBuilder ? 'funder' : 'builder')}
-            className="text-[11px] text-muted-foreground/70 font-medium tracking-wide px-2.5 py-1 rounded-full border border-border/40 hover:border-border transition-colors"
-          >
-            {isBuilder ? '🛠 Builder' : '💰 Funder'}
-          </button>
+          <div className="flex items-center gap-2">
+            <NotificationBell />
+            <button
+              onClick={() => setMode(isBuilder ? 'funder' : 'builder')}
+              className="text-[11px] text-muted-foreground/70 font-medium tracking-wide px-2.5 py-1 rounded-full border border-border/40 hover:border-border transition-colors"
+            >
+              {isBuilder ? '🛠 Builder' : '💰 Funder'}
+            </button>
+          </div>
         </div>
       </header>
 
