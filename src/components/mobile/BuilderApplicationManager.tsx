@@ -24,6 +24,8 @@ interface Application {
   linkedin_twitter: string | null;
   sector: string | null;
   funding_path: string | null;
+  proof_of_work: string | null;
+  monthly_income: string | null;
   status: string;
   created_at: string;
 }
