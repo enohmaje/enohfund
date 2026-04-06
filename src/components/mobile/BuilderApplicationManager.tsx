@@ -90,6 +90,10 @@ export default function BuilderApplicationManager() {
       why_funding: application.why_funding,
       linkedin_twitter: application.linkedin_twitter,
       country: application.country,
+      sector: application.sector,
+      proof_of_work: application.proof_of_work,
+      monthly_income: application.monthly_income,
+      funding_path: application.funding_path,
     });
     setEditing(true);
   };
@@ -105,6 +109,10 @@ export default function BuilderApplicationManager() {
         why_funding: editData.why_funding,
         linkedin_twitter: editData.linkedin_twitter || null,
         country: editData.country,
+        sector: editData.sector || null,
+        proof_of_work: editData.proof_of_work || null,
+        monthly_income: editData.monthly_income || null,
+        funding_path: editData.funding_path || null,
       })
       .eq('id', application.id);
     setSaving(false);
