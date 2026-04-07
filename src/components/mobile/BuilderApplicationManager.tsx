@@ -203,6 +203,7 @@ export default function BuilderApplicationManager() {
     }
   };
 
+  if (loading) {
     return <div className="h-24 rounded-2xl bg-muted animate-pulse" />;
   }
 
