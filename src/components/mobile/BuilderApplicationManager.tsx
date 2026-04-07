@@ -13,6 +13,25 @@ import {
 } from 'lucide-react';
 import { format } from 'date-fns';
 
+const SECTOR_OPTIONS = [
+  { value: 'Fintech', label: 'Fintech' },
+  { value: 'Healthtech', label: 'Healthtech' },
+  { value: 'Edtech', label: 'Edtech' },
+  { value: 'Agritech', label: 'Agritech' },
+  { value: 'E-commerce', label: 'E-commerce' },
+  { value: 'Logistics', label: 'Logistics' },
+  { value: 'Clean Energy', label: 'Clean Energy' },
+  { value: 'Creative Economy', label: 'Creative Economy' },
+  { value: 'SaaS', label: 'SaaS' },
+  { value: 'Other', label: 'Other' },
+];
+
+const FUNDING_PATH_OPTIONS = [
+  { value: 'fund_and_grow', label: 'Path A — Fund & Grow' },
+  { value: 'income_share', label: 'Path B — Income Share' },
+  { value: 'first_refusal', label: 'Path C — First Refusal' },
+];
+
 interface Application {
   id: string;
   name: string;
@@ -203,10 +222,10 @@ export default function BuilderApplicationManager() {
             <FieldArea label="What are you building?" value={editData.what_building || ''} onChange={(v) => setEditData({ ...editData, what_building: v })} />
             <FieldArea label="What would you build with funding?" value={editData.what_would_build || ''} onChange={(v) => setEditData({ ...editData, what_would_build: v })} />
             <FieldArea label="Why do you need funding?" value={editData.why_funding || ''} onChange={(v) => setEditData({ ...editData, why_funding: v })} />
-            <Field label="Sector" value={editData.sector || ''} onChange={(v) => setEditData({ ...editData, sector: v })} />
+            <SelectField label="Sector" value={editData.sector || ''} onChange={(v) => setEditData({ ...editData, sector: v })} options={SECTOR_OPTIONS} placeholder="Select a sector" />
             <FieldArea label="Proof of Work" value={editData.proof_of_work || ''} onChange={(v) => setEditData({ ...editData, proof_of_work: v })} />
             <Field label="Monthly Income" value={editData.monthly_income || ''} onChange={(v) => setEditData({ ...editData, monthly_income: v })} />
-            <Field label="Funding Path" value={editData.funding_path || ''} onChange={(v) => setEditData({ ...editData, funding_path: v })} />
+            <SelectField label="Funding Path" value={editData.funding_path || ''} onChange={(v) => setEditData({ ...editData, funding_path: v })} options={FUNDING_PATH_OPTIONS} placeholder="Select a path" />
             <div className="flex gap-2">
               <Button onClick={saveEdit} disabled={saving} className="flex-1 h-10 rounded-xl gradient-primary shadow-glow press text-sm font-semibold">
                 {saving ? <Loader2 className="h-4 w-4 animate-spin mr-1" /> : <Save className="h-4 w-4 mr-1" />}
@@ -249,8 +268,8 @@ export default function BuilderApplicationManager() {
         )}
       </div>
 
-      {/* Updates section — only for approved builders */}
-      {application.status === 'approved' && (
+      {/* Updates section */}
+      {application && (
         <div className="space-y-2.5">
           <div className="flex items-center justify-between">
             <h3 className="font-semibold text-foreground text-sm">Your Updates</h3>
@@ -329,6 +348,27 @@ function FieldArea({ label, value, onChange }: { label: string; value: string; o
     <div className="space-y-1">
       <Label className="text-xs font-semibold">{label}</Label>
       <Textarea value={value} onChange={(e) => onChange(e.target.value)} className="rounded-xl bg-card border-border/60 min-h-[80px]" />
+    </div>
+  );
+}
+
+function SelectField({ label, value, onChange, options, placeholder }: {
+  label: string; value: string; onChange: (v: string) => void;
+  options: { value: string; label: string }[]; placeholder: string;
+}) {
+  return (
+    <div className="space-y-1">
+      <Label className="text-xs font-semibold">{label}</Label>
+      <select
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        className="flex h-10 w-full rounded-xl border border-input bg-card px-3 py-2 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      >
+        <option value="">{placeholder}</option>
+        {options.map((o) => (
+          <option key={o.value} value={o.value}>{o.label}</option>
+        ))}
+      </select>
     </div>
   );
 }
