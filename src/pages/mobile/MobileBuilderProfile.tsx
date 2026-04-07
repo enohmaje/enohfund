@@ -21,6 +21,7 @@ interface BuilderProfile {
   sector: string | null;
   funding_path: string | null;
   score: number | null;
+  avatar_url: string | null;
   created_at: string;
 }
 
@@ -132,9 +133,13 @@ export default function MobileBuilderProfile() {
 
       {/* Hero */}
       <div className="px-4 py-6 text-center space-y-3">
-        <div className="h-20 w-20 rounded-2xl gradient-primary flex items-center justify-center mx-auto shadow-glow animate-scale-in">
-          <span className="text-2xl font-bold text-primary-foreground">{initials}</span>
-        </div>
+        {builder.avatar_url ? (
+          <img src={builder.avatar_url} alt={builder.name} className="h-20 w-20 rounded-2xl object-cover mx-auto shadow-glow animate-scale-in border-2 border-primary/20" />
+        ) : (
+          <div className="h-20 w-20 rounded-2xl gradient-primary flex items-center justify-center mx-auto shadow-glow animate-scale-in">
+            <span className="text-2xl font-bold text-primary-foreground">{initials}</span>
+          </div>
+        )}
         <div>
           <h1 className="text-2xl font-display text-foreground">{builder.name}</h1>
           <p className="text-sm text-muted-foreground flex items-center justify-center gap-1 mt-1">

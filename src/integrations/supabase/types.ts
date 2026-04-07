@@ -16,6 +16,7 @@ export type Database = {
     Tables: {
       builder_applications: {
         Row: {
+          avatar_url: string | null
           country: string
           created_at: string
           email: string
@@ -33,6 +34,7 @@ export type Database = {
           why_funding: string
         }
         Insert: {
+          avatar_url?: string | null
           country: string
           created_at?: string
           email: string
@@ -50,6 +52,7 @@ export type Database = {
           why_funding: string
         }
         Update: {
+          avatar_url?: string | null
           country?: string
           created_at?: string
           email?: string

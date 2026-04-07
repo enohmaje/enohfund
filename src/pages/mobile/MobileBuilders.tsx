@@ -14,6 +14,7 @@ interface Builder {
   sector: string | null;
   funding_path: string | null;
   score: number;
+  avatar_url: string | null;
 }
 
 const SECTORS = ['All', 'fintech', 'healthtech', 'agritech', 'edtech', 'e-commerce', 'cleantech'];
@@ -37,7 +38,7 @@ function BuilderCommunityView() {
   useEffect(() => {
     supabase
       .from('builder_applications')
-      .select('id, name, what_building, country, linkedin_twitter, sector, funding_path, score')
+      .select('id, name, what_building, country, linkedin_twitter, sector, funding_path, score, avatar_url')
       .eq('status', 'approved')
       .then(({ data }) => {
         setBuilders(data || []);
@@ -92,7 +93,7 @@ function FunderBrowseView() {
   useEffect(() => {
     supabase
       .from('builder_applications')
-      .select('id, name, what_building, country, linkedin_twitter, sector, funding_path, score')
+      .select('id, name, what_building, country, linkedin_twitter, sector, funding_path, score, avatar_url')
       .eq('status', 'approved')
       .order('score', { ascending: false })
       .then(({ data }) => {
@@ -216,9 +217,13 @@ function BuilderCard({ builder, variant, index }: { builder: Builder; variant: '
     >
       <div className="flex items-start justify-between">
         <div className="flex items-center gap-3">
-          <div className="h-11 w-11 rounded-full gradient-primary flex items-center justify-center shrink-0 shadow-glow">
-            <span className="text-sm font-bold text-primary-foreground">{builder.name.charAt(0)}</span>
-          </div>
+          {builder.avatar_url ? (
+            <img src={builder.avatar_url} alt={builder.name} className="h-11 w-11 rounded-full object-cover shrink-0 border-2 border-primary/20" />
+          ) : (
+            <div className="h-11 w-11 rounded-full gradient-primary flex items-center justify-center shrink-0 shadow-glow">
+              <span className="text-sm font-bold text-primary-foreground">{builder.name.charAt(0)}</span>
+            </div>
+          )}
           <div>
             <p className="font-semibold text-foreground">{builder.name}</p>
             <p className="text-xs text-muted-foreground flex items-center gap-1">
@@ -242,7 +247,7 @@ function BuilderCard({ builder, variant, index }: { builder: Builder; variant: '
         {builder.sector && (
           <span className="text-[10px] px-2 py-0.5 rounded-full bg-primary/10 text-primary font-medium">{builder.sector}</span>
         )}
-        {variant === 'invest' && builder.funding_path && (
+        {builder.funding_path && (
           <span className="text-[10px] px-2 py-0.5 rounded-full bg-accent text-accent-foreground font-medium">
             {pathLabels[builder.funding_path] || builder.funding_path}
           </span>
