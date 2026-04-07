@@ -177,7 +177,32 @@ export default function BuilderApplicationManager() {
     if (application) loadUpdates(application.id);
   };
 
-  if (loading) {
+  const handleAvatarUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file || !application || !user) return;
+    setUploading(true);
+    const ext = file.name.split('.').pop();
+    const filePath = `${user.id}/${Date.now()}.${ext}`;
+    const { error: uploadErr } = await supabase.storage.from('avatars').upload(filePath, file, { upsert: true });
+    if (uploadErr) {
+      toast({ title: 'Upload failed', description: uploadErr.message, variant: 'destructive' });
+      setUploading(false);
+      return;
+    }
+    const { data: urlData } = supabase.storage.from('avatars').getPublicUrl(filePath);
+    const { error: updateErr } = await supabase
+      .from('builder_applications')
+      .update({ avatar_url: urlData.publicUrl } as any)
+      .eq('id', application.id);
+    setUploading(false);
+    if (updateErr) {
+      toast({ title: 'Error', description: updateErr.message, variant: 'destructive' });
+    } else {
+      toast({ title: 'Photo updated! 📸' });
+      loadApplication();
+    }
+  };
+
     return <div className="h-24 rounded-2xl bg-muted animate-pulse" />;
   }
 
