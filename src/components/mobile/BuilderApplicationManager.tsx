@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/hooks/useAuth';
 import { useToast } from '@/hooks/use-toast';
@@ -9,7 +9,7 @@ import { Button } from '@/components/ui/button';
 import { Link } from 'react-router-dom';
 import {
   FileText, Edit3, Save, X, Loader2, ArrowRight,
-  Send, Plus, Trash2, ChevronDown, ChevronUp,
+  Send, Plus, Trash2, ChevronDown, ChevronUp, Camera,
 } from 'lucide-react';
 import { format } from 'date-fns';
 
@@ -45,6 +45,7 @@ interface Application {
   funding_path: string | null;
   proof_of_work: string | null;
   monthly_income: string | null;
+  avatar_url: string | null;
   status: string;
   created_at: string;
 }
@@ -73,6 +74,10 @@ export default function BuilderApplicationManager() {
   const [updateTitle, setUpdateTitle] = useState('');
   const [updateContent, setUpdateContent] = useState('');
   const [posting, setPosting] = useState(false);
+
+  // Avatar upload
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const [uploading, setUploading] = useState(false);
 
   useEffect(() => {
     if (!user?.email) { setLoading(false); return; }
@@ -213,6 +218,37 @@ export default function BuilderApplicationManager() {
           <span className={`text-[10px] px-2 py-0.5 rounded-full font-medium capitalize ${statusColor}`}>
             {application.status}
           </span>
+        </div>
+
+        {/* Avatar */}
+        <div className="flex items-center gap-3">
+          <div className="relative">
+            {application.avatar_url ? (
+              <img src={application.avatar_url} alt={application.name} className="h-14 w-14 rounded-full object-cover border-2 border-primary/20" />
+            ) : (
+              <div className="h-14 w-14 rounded-full gradient-primary flex items-center justify-center shadow-glow">
+                <span className="text-lg font-bold text-primary-foreground">{application.name.charAt(0)}</span>
+              </div>
+            )}
+            <button
+              onClick={() => fileInputRef.current?.click()}
+              disabled={uploading}
+              className="absolute -bottom-1 -right-1 h-6 w-6 rounded-full bg-primary flex items-center justify-center shadow-md press"
+            >
+              {uploading ? <Loader2 className="h-3 w-3 text-primary-foreground animate-spin" /> : <Camera className="h-3 w-3 text-primary-foreground" />}
+            </button>
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept="image/*"
+              className="hidden"
+              onChange={handleAvatarUpload}
+            />
+          </div>
+          <div>
+            <p className="font-semibold text-foreground">{application.name}</p>
+            <p className="text-xs text-muted-foreground">{application.email}</p>
+          </div>
         </div>
 
         {editing ? (
