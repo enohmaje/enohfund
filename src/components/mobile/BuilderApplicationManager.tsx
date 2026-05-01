@@ -504,12 +504,46 @@ export default function BuilderApplicationManager() {
                 onChange={(e) => setUpdateContent(e.target.value)}
                 className="rounded-xl bg-card border-border/60 min-h-[100px]"
               />
+
+              {updateImageUrl && (
+                <div className="relative rounded-xl overflow-hidden border border-border">
+                  <img src={updateImageUrl} alt="Update attachment preview" className="w-full max-h-48 object-cover" />
+                  <button
+                    type="button"
+                    onClick={() => setUpdateImageUrl(null)}
+                    className="absolute top-2 right-2 h-7 w-7 rounded-full bg-background/90 backdrop-blur flex items-center justify-center press shadow-md"
+                    aria-label="Remove image"
+                  >
+                    <X className="h-3.5 w-3.5" />
+                  </button>
+                </div>
+              )}
+
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => newImageInputRef.current?.click()}
+                  disabled={uploadingNew}
+                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-primary press disabled:opacity-50"
+                >
+                  {uploadingNew ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <ImageIcon className="h-3.5 w-3.5" />}
+                  {uploadingNew ? 'Uploading…' : updateImageUrl ? 'Replace image' : 'Attach image'}
+                </button>
+                <input
+                  ref={newImageInputRef}
+                  type="file"
+                  accept="image/*"
+                  className="hidden"
+                  onChange={handleNewUpdateImage}
+                />
+              </div>
+
               <Button
                 onClick={postUpdate}
-                disabled={posting || !updateTitle.trim() || !updateContent.trim()}
+                disabled={posting || uploadingNew || !updateTitle.trim() || !updateContent.trim()}
                 className="w-full h-10 rounded-xl font-semibold text-sm gradient-primary shadow-glow press"
               >
-                <Send className="h-4 w-4 mr-2" />
+                {posting ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <Send className="h-4 w-4 mr-2" />}
                 {posting ? 'Posting...' : 'Post Update'}
               </Button>
             </div>
