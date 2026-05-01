@@ -74,6 +74,10 @@ export default function BuilderApplicationManager() {
   const [updateTitle, setUpdateTitle] = useState('');
   const [updateContent, setUpdateContent] = useState('');
   const [posting, setPosting] = useState(false);
+  const [editingUpdateId, setEditingUpdateId] = useState<string | null>(null);
+  const [editUpdateTitle, setEditUpdateTitle] = useState('');
+  const [editUpdateContent, setEditUpdateContent] = useState('');
+  const [savingUpdate, setSavingUpdate] = useState(false);
 
   // Avatar upload
   const fileInputRef = useRef<HTMLInputElement>(null);
