@@ -555,57 +555,144 @@ export default function BuilderApplicationManager() {
             </p>
           ) : (
             <div className="space-y-2">
-              {updates.map((u) => (
-                <div key={u.id} className="rounded-2xl border border-border bg-card p-3.5 space-y-1.5">
-                  {editingUpdateId === u.id ? (
-                    <div className="space-y-2 animate-fade-in">
-                      <Input
-                        value={editUpdateTitle}
-                        onChange={(e) => setEditUpdateTitle(e.target.value)}
-                        placeholder="Update title"
-                        className="rounded-xl h-9 bg-card border-border/60 text-sm"
-                      />
-                      <Textarea
-                        value={editUpdateContent}
-                        onChange={(e) => setEditUpdateContent(e.target.value)}
-                        placeholder="Update content"
-                        className="rounded-xl bg-card border-border/60 min-h-[80px] text-sm"
-                      />
-                      <div className="flex gap-2">
-                        <Button
-                          onClick={saveEditUpdate}
-                          disabled={savingUpdate || !editUpdateTitle.trim() || !editUpdateContent.trim()}
-                          className="flex-1 h-9 rounded-xl gradient-primary shadow-glow press text-xs font-semibold"
-                        >
-                          {savingUpdate ? <Loader2 className="h-3.5 w-3.5 animate-spin mr-1" /> : <Save className="h-3.5 w-3.5 mr-1" />}
-                          Save
-                        </Button>
-                        <Button variant="outline" onClick={cancelEditUpdate} className="h-9 rounded-xl press">
-                          <X className="h-3.5 w-3.5" />
-                        </Button>
-                      </div>
-                    </div>
-                  ) : (
-                    <>
-                      <div className="flex items-start justify-between gap-2">
-                        <div className="flex-1 min-w-0">
-                          <h4 className="text-sm font-semibold text-foreground truncate">{u.title}</h4>
-                          <p className="text-[10px] text-muted-foreground">{format(new Date(u.created_at), 'MMM d, yyyy')}</p>
-                        </div>
-                        <div className="flex items-center gap-0.5 shrink-0">
-                          <button onClick={() => startEditUpdate(u)} className="p-1 rounded-lg hover:bg-primary/10 transition-colors press" aria-label="Edit update">
-                            <Pencil className="h-3.5 w-3.5 text-muted-foreground hover:text-primary" />
+              {updates.map((u) => {
+                const isEditing = editingUpdateId === u.id;
+                const historyOpen = historyOpenFor === u.id;
+                const revisions = revisionsByUpdate[u.id] || [];
+                return (
+                  <div key={u.id} className="rounded-2xl border border-border bg-card p-3.5 space-y-1.5">
+                    {isEditing ? (
+                      <div className="space-y-2 animate-fade-in">
+                        <Input
+                          value={editUpdateTitle}
+                          onChange={(e) => setEditUpdateTitle(e.target.value)}
+                          placeholder="Update title"
+                          className="rounded-xl h-9 bg-card border-border/60 text-sm"
+                          disabled={savingUpdate}
+                        />
+                        <Textarea
+                          value={editUpdateContent}
+                          onChange={(e) => setEditUpdateContent(e.target.value)}
+                          placeholder="Update content"
+                          className="rounded-xl bg-card border-border/60 min-h-[80px] text-sm"
+                          disabled={savingUpdate}
+                        />
+
+                        {editUpdateImageUrl && (
+                          <div className="relative rounded-xl overflow-hidden border border-border">
+                            <img src={editUpdateImageUrl} alt="Update attachment preview" className="w-full max-h-40 object-cover" />
+                            <button
+                              type="button"
+                              onClick={() => setEditUpdateImageUrl(null)}
+                              disabled={savingUpdate}
+                              className="absolute top-1.5 right-1.5 h-6 w-6 rounded-full bg-background/90 backdrop-blur flex items-center justify-center press shadow-md disabled:opacity-50"
+                              aria-label="Remove image"
+                            >
+                              <X className="h-3 w-3" />
+                            </button>
+                          </div>
+                        )}
+
+                        <div className="flex items-center justify-between">
+                          <button
+                            type="button"
+                            onClick={() => editImageInputRef.current?.click()}
+                            disabled={uploadingEdit || savingUpdate}
+                            className="inline-flex items-center gap-1.5 text-xs font-semibold text-primary press disabled:opacity-50"
+                          >
+                            {uploadingEdit ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <ImageIcon className="h-3.5 w-3.5" />}
+                            {uploadingEdit ? 'Uploading…' : editUpdateImageUrl ? 'Replace' : 'Attach image'}
                           </button>
-                          <button onClick={() => deleteUpdate(u.id)} className="p-1 rounded-lg hover:bg-destructive/10 transition-colors press" aria-label="Delete update">
-                            <Trash2 className="h-3.5 w-3.5 text-muted-foreground hover:text-destructive" />
-                          </button>
+                          <input
+                            ref={editImageInputRef}
+                            type="file"
+                            accept="image/*"
+                            className="hidden"
+                            onChange={handleEditUpdateImage}
+                          />
+                        </div>
+
+                        <div className="flex gap-2">
+                          <Button
+                            onClick={saveEditUpdate}
+                            disabled={savingUpdate || uploadingEdit || !editUpdateTitle.trim() || !editUpdateContent.trim()}
+                            className="flex-1 h-9 rounded-xl gradient-primary shadow-glow press text-xs font-semibold"
+                          >
+                            {savingUpdate ? <Loader2 className="h-3.5 w-3.5 animate-spin mr-1" /> : <Save className="h-3.5 w-3.5 mr-1" />}
+                            {savingUpdate ? 'Saving…' : 'Save'}
+                          </Button>
+                          <Button variant="outline" onClick={cancelEditUpdate} disabled={savingUpdate} className="h-9 rounded-xl press">
+                            <X className="h-3.5 w-3.5" />
+                          </Button>
                         </div>
                       </div>
-                      <p className="text-xs text-muted-foreground line-clamp-2 leading-relaxed">{u.content}</p>
-                    </>
-                  )}
-                </div>
-              ))}
+                    ) : (
+                      <>
+                        <div className="flex items-start justify-between gap-2">
+                          <div className="flex-1 min-w-0">
+                            <h4 className="text-sm font-semibold text-foreground truncate flex items-center gap-1.5">
+                              {u.title}
+                              {savingUpdate && (
+                                <Loader2 className="h-3 w-3 animate-spin text-muted-foreground" />
+                              )}
+                            </h4>
+                            <p className="text-[10px] text-muted-foreground">{format(new Date(u.created_at), 'MMM d, yyyy')}</p>
+                          </div>
+                          <div className="flex items-center gap-0.5 shrink-0">
+                            <button onClick={() => toggleHistory(u.id)} className={`p-1 rounded-lg transition-colors press ${historyOpen ? 'bg-primary/10' : 'hover:bg-primary/10'}`} aria-label="Version history">
+                              <History className={`h-3.5 w-3.5 ${historyOpen ? 'text-primary' : 'text-muted-foreground hover:text-primary'}`} />
+                            </button>
+                            <button onClick={() => startEditUpdate(u)} className="p-1 rounded-lg hover:bg-primary/10 transition-colors press" aria-label="Edit update">
+                              <Pencil className="h-3.5 w-3.5 text-muted-foreground hover:text-primary" />
+                            </button>
+                            <button onClick={() => deleteUpdate(u.id)} className="p-1 rounded-lg hover:bg-destructive/10 transition-colors press" aria-label="Delete update">
+                              <Trash2 className="h-3.5 w-3.5 text-muted-foreground hover:text-destructive" />
+                            </button>
+                          </div>
+                        </div>
+                        {u.image_url && (
+                          <img src={u.image_url} alt={u.title} className="w-full max-h-40 object-cover rounded-xl border border-border" />
+                        )}
+                        <p className="text-xs text-muted-foreground line-clamp-2 leading-relaxed">{u.content}</p>
+
+                        {historyOpen && (
+                          <div className="mt-2 pt-2 border-t border-border space-y-2 animate-fade-in">
+                            <div className="flex items-center gap-1.5">
+                              <History className="h-3 w-3 text-primary" />
+                              <p className="text-[10px] font-semibold uppercase tracking-widest text-muted-foreground">
+                                Version History
+                              </p>
+                            </div>
+                            {loadingHistory && !revisions.length ? (
+                              <div className="flex items-center gap-2 py-2">
+                                <Loader2 className="h-3 w-3 animate-spin text-muted-foreground" />
+                                <span className="text-[11px] text-muted-foreground">Loading…</span>
+                              </div>
+                            ) : revisions.length === 0 ? (
+                              <p className="text-[11px] text-muted-foreground py-1">No edits yet — this is the original version.</p>
+                            ) : (
+                              <ol className="space-y-2">
+                                {revisions.map((r, idx) => (
+                                  <li key={r.id} className="rounded-xl bg-muted/40 border border-border/60 p-2.5 space-y-1">
+                                    <span className="text-[10px] font-semibold text-muted-foreground">
+                                      v{revisions.length - idx} · {format(new Date(r.created_at), 'MMM d, yyyy h:mm a')}
+                                    </span>
+                                    <p className="text-xs font-semibold text-foreground">{r.title}</p>
+                                    <p className="text-[11px] text-muted-foreground line-clamp-3 leading-relaxed">{r.content}</p>
+                                    {r.image_url && (
+                                      <img src={r.image_url} alt="Previous version" className="w-full max-h-24 object-cover rounded-lg border border-border/60" />
+                                    )}
+                                  </li>
+                                ))}
+                              </ol>
+                            )}
+                          </div>
+                        )}
+                      </>
+                    )}
+                  </div>
+                );
+              })}
             </div>
           )}
         </div>
