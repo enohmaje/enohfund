@@ -130,11 +130,11 @@ export default function BuilderApplicationManager() {
   const loadUpdates = async (appId: string) => {
     const { data } = await supabase
       .from('builder_updates')
-      .select('id, title, content, created_at')
+      .select('id, title, content, image_url, created_at')
       .eq('builder_application_id', appId)
       .eq('user_id', user!.id)
       .order('created_at', { ascending: false });
-    setUpdates(data || []);
+    setUpdates((data as BuilderUpdate[]) || []);
   };
 
   const startEdit = () => {
