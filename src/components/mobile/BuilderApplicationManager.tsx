@@ -408,17 +408,54 @@ export default function BuilderApplicationManager() {
           ) : (
             <div className="space-y-2">
               {updates.map((u) => (
-                <div key={u.id} className="rounded-2xl border border-border bg-card p-3.5 space-y-1">
-                  <div className="flex items-start justify-between">
-                    <div className="flex-1 min-w-0">
-                      <h4 className="text-sm font-semibold text-foreground truncate">{u.title}</h4>
-                      <p className="text-[10px] text-muted-foreground">{format(new Date(u.created_at), 'MMM d, yyyy')}</p>
+                <div key={u.id} className="rounded-2xl border border-border bg-card p-3.5 space-y-1.5">
+                  {editingUpdateId === u.id ? (
+                    <div className="space-y-2 animate-fade-in">
+                      <Input
+                        value={editUpdateTitle}
+                        onChange={(e) => setEditUpdateTitle(e.target.value)}
+                        placeholder="Update title"
+                        className="rounded-xl h-9 bg-card border-border/60 text-sm"
+                      />
+                      <Textarea
+                        value={editUpdateContent}
+                        onChange={(e) => setEditUpdateContent(e.target.value)}
+                        placeholder="Update content"
+                        className="rounded-xl bg-card border-border/60 min-h-[80px] text-sm"
+                      />
+                      <div className="flex gap-2">
+                        <Button
+                          onClick={saveEditUpdate}
+                          disabled={savingUpdate || !editUpdateTitle.trim() || !editUpdateContent.trim()}
+                          className="flex-1 h-9 rounded-xl gradient-primary shadow-glow press text-xs font-semibold"
+                        >
+                          {savingUpdate ? <Loader2 className="h-3.5 w-3.5 animate-spin mr-1" /> : <Save className="h-3.5 w-3.5 mr-1" />}
+                          Save
+                        </Button>
+                        <Button variant="outline" onClick={cancelEditUpdate} className="h-9 rounded-xl press">
+                          <X className="h-3.5 w-3.5" />
+                        </Button>
+                      </div>
                     </div>
-                    <button onClick={() => deleteUpdate(u.id)} className="p-1 rounded-lg hover:bg-destructive/10 transition-colors press">
-                      <Trash2 className="h-3.5 w-3.5 text-muted-foreground hover:text-destructive" />
-                    </button>
-                  </div>
-                  <p className="text-xs text-muted-foreground line-clamp-2 leading-relaxed">{u.content}</p>
+                  ) : (
+                    <>
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="flex-1 min-w-0">
+                          <h4 className="text-sm font-semibold text-foreground truncate">{u.title}</h4>
+                          <p className="text-[10px] text-muted-foreground">{format(new Date(u.created_at), 'MMM d, yyyy')}</p>
+                        </div>
+                        <div className="flex items-center gap-0.5 shrink-0">
+                          <button onClick={() => startEditUpdate(u)} className="p-1 rounded-lg hover:bg-primary/10 transition-colors press" aria-label="Edit update">
+                            <Pencil className="h-3.5 w-3.5 text-muted-foreground hover:text-primary" />
+                          </button>
+                          <button onClick={() => deleteUpdate(u.id)} className="p-1 rounded-lg hover:bg-destructive/10 transition-colors press" aria-label="Delete update">
+                            <Trash2 className="h-3.5 w-3.5 text-muted-foreground hover:text-destructive" />
+                          </button>
+                        </div>
+                      </div>
+                      <p className="text-xs text-muted-foreground line-clamp-2 leading-relaxed">{u.content}</p>
+                    </>
+                  )}
                 </div>
               ))}
             </div>
