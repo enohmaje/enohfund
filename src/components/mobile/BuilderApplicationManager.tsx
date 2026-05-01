@@ -181,6 +181,35 @@ export default function BuilderApplicationManager() {
     if (application) loadUpdates(application.id);
   };
 
+  const startEditUpdate = (u: BuilderUpdate) => {
+    setEditingUpdateId(u.id);
+    setEditUpdateTitle(u.title);
+    setEditUpdateContent(u.content);
+  };
+
+  const cancelEditUpdate = () => {
+    setEditingUpdateId(null);
+    setEditUpdateTitle('');
+    setEditUpdateContent('');
+  };
+
+  const saveEditUpdate = async () => {
+    if (!editingUpdateId || !editUpdateTitle.trim() || !editUpdateContent.trim()) return;
+    setSavingUpdate(true);
+    const { error } = await supabase
+      .from('builder_updates')
+      .update({ title: editUpdateTitle.trim(), content: editUpdateContent.trim() })
+      .eq('id', editingUpdateId);
+    setSavingUpdate(false);
+    if (error) {
+      toast({ title: 'Error', description: error.message, variant: 'destructive' });
+    } else {
+      toast({ title: 'Update edited!' });
+      cancelEditUpdate();
+      if (application) loadUpdates(application.id);
+    }
+  };
+
   const handleAvatarUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file || !application || !user) return;
