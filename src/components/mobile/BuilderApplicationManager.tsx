@@ -180,6 +180,39 @@ export default function BuilderApplicationManager() {
     }
   };
 
+  const uploadUpdateImage = async (file: File): Promise<string | null> => {
+    if (!user) return null;
+    const ext = file.name.split('.').pop();
+    const filePath = `${user.id}/${Date.now()}.${ext}`;
+    const { error: upErr } = await supabase.storage.from('update-images').upload(filePath, file, { upsert: true });
+    if (upErr) {
+      toast({ title: 'Image upload failed', description: upErr.message, variant: 'destructive' });
+      return null;
+    }
+    const { data: urlData } = supabase.storage.from('update-images').getPublicUrl(filePath);
+    return urlData.publicUrl;
+  };
+
+  const handleNewUpdateImage = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setUploadingNew(true);
+    const url = await uploadUpdateImage(file);
+    setUploadingNew(false);
+    if (url) setUpdateImageUrl(url);
+    e.target.value = '';
+  };
+
+  const handleEditUpdateImage = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setUploadingEdit(true);
+    const url = await uploadUpdateImage(file);
+    setUploadingEdit(false);
+    if (url) setEditUpdateImageUrl(url);
+    e.target.value = '';
+  };
+
   const postUpdate = async () => {
     if (!updateTitle.trim() || !updateContent.trim() || !application || !user) return;
     setPosting(true);
@@ -188,7 +221,8 @@ export default function BuilderApplicationManager() {
       user_id: user.id,
       title: updateTitle.trim(),
       content: updateContent.trim(),
-    });
+      image_url: updateImageUrl,
+    } as any);
     setPosting(false);
     if (error) {
       toast({ title: 'Error', description: error.message, variant: 'destructive' });
@@ -196,44 +230,99 @@ export default function BuilderApplicationManager() {
       toast({ title: 'Update posted!' });
       setUpdateTitle('');
       setUpdateContent('');
+      setUpdateImageUrl(null);
       setShowUpdateForm(false);
       loadUpdates(application.id);
     }
   };
 
   const deleteUpdate = async (id: string) => {
-    await supabase.from('builder_updates').delete().eq('id', id);
-    if (application) loadUpdates(application.id);
+    setUpdates(prev => prev.filter(u => u.id !== id));
+    const { error } = await supabase.from('builder_updates').delete().eq('id', id);
+    if (error) {
+      toast({ title: 'Delete failed', description: error.message, variant: 'destructive' });
+      if (application) loadUpdates(application.id);
+    }
   };
 
   const startEditUpdate = (u: BuilderUpdate) => {
     setEditingUpdateId(u.id);
     setEditUpdateTitle(u.title);
     setEditUpdateContent(u.content);
+    setEditUpdateImageUrl(u.image_url);
+    setOriginalEditSnapshot({ title: u.title, content: u.content, image_url: u.image_url });
   };
 
   const cancelEditUpdate = () => {
+    // Restore originals — no DB writes have happened, so simply discarding state is enough
     setEditingUpdateId(null);
     setEditUpdateTitle('');
     setEditUpdateContent('');
+    setEditUpdateImageUrl(null);
+    setOriginalEditSnapshot(null);
   };
 
   const saveEditUpdate = async () => {
-    if (!editingUpdateId || !editUpdateTitle.trim() || !editUpdateContent.trim()) return;
+    if (!editingUpdateId || !editUpdateTitle.trim() || !editUpdateContent.trim() || !originalEditSnapshot) return;
+
+    const id = editingUpdateId;
+    const newTitle = editUpdateTitle.trim();
+    const newContent = editUpdateContent.trim();
+    const newImage = editUpdateImageUrl;
+    const snapshot = originalEditSnapshot;
+
+    // Optimistic UI: apply changes locally and close the editor immediately
+    setUpdates(prev => prev.map(u =>
+      u.id === id ? { ...u, title: newTitle, content: newContent, image_url: newImage } : u
+    ));
     setSavingUpdate(true);
+    setEditingUpdateId(null);
+
     const { error } = await supabase
       .from('builder_updates')
-      .update({ title: editUpdateTitle.trim(), content: editUpdateContent.trim() })
-      .eq('id', editingUpdateId);
+      .update({ title: newTitle, content: newContent, image_url: newImage } as any)
+      .eq('id', id);
+
     setSavingUpdate(false);
+
     if (error) {
-      toast({ title: 'Error', description: error.message, variant: 'destructive' });
+      // Rollback
+      setUpdates(prev => prev.map(u =>
+        u.id === id ? { ...u, title: snapshot.title, content: snapshot.content, image_url: snapshot.image_url } : u
+      ));
+      toast({ title: 'Save failed', description: error.message, variant: 'destructive' });
     } else {
       toast({ title: 'Update edited!' });
-      cancelEditUpdate();
-      if (application) loadUpdates(application.id);
+      // Refresh history if open for this update
+      if (historyOpenFor === id) loadRevisions(id);
     }
+
+    setEditUpdateTitle('');
+    setEditUpdateContent('');
+    setEditUpdateImageUrl(null);
+    setOriginalEditSnapshot(null);
   };
+
+  const loadRevisions = async (updateId: string) => {
+    setLoadingHistory(true);
+    const { data } = await supabase
+      .from('builder_update_revisions')
+      .select('id, update_id, title, content, image_url, created_at')
+      .eq('update_id', updateId)
+      .order('created_at', { ascending: false });
+    setRevisionsByUpdate(prev => ({ ...prev, [updateId]: (data as UpdateRevision[]) || [] }));
+    setLoadingHistory(false);
+  };
+
+  const toggleHistory = async (updateId: string) => {
+    if (historyOpenFor === updateId) {
+      setHistoryOpenFor(null);
+      return;
+    }
+    setHistoryOpenFor(updateId);
+    if (!revisionsByUpdate[updateId]) await loadRevisions(updateId);
+  };
+
 
   const handleAvatarUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
