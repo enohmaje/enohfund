@@ -71,12 +71,43 @@ export type Database = {
         }
         Relationships: []
       }
+      builder_update_revisions: {
+        Row: {
+          content: string
+          created_at: string
+          id: string
+          image_url: string | null
+          title: string
+          update_id: string
+          user_id: string
+        }
+        Insert: {
+          content: string
+          created_at?: string
+          id?: string
+          image_url?: string | null
+          title: string
+          update_id: string
+          user_id: string
+        }
+        Update: {
+          content?: string
+          created_at?: string
+          id?: string
+          image_url?: string | null
+          title?: string
+          update_id?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       builder_updates: {
         Row: {
           builder_application_id: string
           content: string
           created_at: string
           id: string
+          image_url: string | null
           title: string
           user_id: string
         }
@@ -85,6 +116,7 @@ export type Database = {
           content: string
           created_at?: string
           id?: string
+          image_url?: string | null
           title: string
           user_id: string
         }
@@ -93,6 +125,7 @@ export type Database = {
           content?: string
           created_at?: string
           id?: string
+          image_url?: string | null
           title?: string
           user_id?: string
         }
