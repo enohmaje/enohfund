@@ -10,6 +10,7 @@ import { Link } from 'react-router-dom';
 import {
   FileText, Edit3, Save, X, Loader2, ArrowRight,
   Send, Plus, Trash2, ChevronDown, ChevronUp, Camera, Pencil,
+  History, Image as ImageIcon,
 } from 'lucide-react';
 import { format } from 'date-fns';
 
