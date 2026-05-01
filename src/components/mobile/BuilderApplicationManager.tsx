@@ -55,6 +55,16 @@ interface BuilderUpdate {
   id: string;
   title: string;
   content: string;
+  image_url: string | null;
+  created_at: string;
+}
+
+interface UpdateRevision {
+  id: string;
+  update_id: string;
+  title: string;
+  content: string;
+  image_url: string | null;
   created_at: string;
 }
 
@@ -74,14 +84,28 @@ export default function BuilderApplicationManager() {
   const [showUpdateForm, setShowUpdateForm] = useState(false);
   const [updateTitle, setUpdateTitle] = useState('');
   const [updateContent, setUpdateContent] = useState('');
+  const [updateImageUrl, setUpdateImageUrl] = useState<string | null>(null);
+  const [uploadingNew, setUploadingNew] = useState(false);
   const [posting, setPosting] = useState(false);
+
+  // Edit-update state
   const [editingUpdateId, setEditingUpdateId] = useState<string | null>(null);
   const [editUpdateTitle, setEditUpdateTitle] = useState('');
   const [editUpdateContent, setEditUpdateContent] = useState('');
+  const [editUpdateImageUrl, setEditUpdateImageUrl] = useState<string | null>(null);
+  const [originalEditSnapshot, setOriginalEditSnapshot] = useState<{ title: string; content: string; image_url: string | null } | null>(null);
+  const [uploadingEdit, setUploadingEdit] = useState(false);
   const [savingUpdate, setSavingUpdate] = useState(false);
+
+  // History
+  const [historyOpenFor, setHistoryOpenFor] = useState<string | null>(null);
+  const [revisionsByUpdate, setRevisionsByUpdate] = useState<Record<string, UpdateRevision[]>>({});
+  const [loadingHistory, setLoadingHistory] = useState(false);
 
   // Avatar upload
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const newImageInputRef = useRef<HTMLInputElement>(null);
+  const editImageInputRef = useRef<HTMLInputElement>(null);
   const [uploading, setUploading] = useState(false);
 
   useEffect(() => {
