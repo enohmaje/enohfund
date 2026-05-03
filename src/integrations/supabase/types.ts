@@ -231,28 +231,40 @@ export type Database = {
           amount: number
           builder_application_id: string
           created_at: string
+          currency: string
           funder_user_id: string
           funding_path: string
           id: string
+          platform_fee: number
           status: string
+          stripe_checkout_session_id: string | null
+          stripe_payment_intent_id: string | null
         }
         Insert: {
           amount?: number
           builder_application_id: string
           created_at?: string
+          currency?: string
           funder_user_id: string
           funding_path: string
           id?: string
+          platform_fee?: number
           status?: string
+          stripe_checkout_session_id?: string | null
+          stripe_payment_intent_id?: string | null
         }
         Update: {
           amount?: number
           builder_application_id?: string
           created_at?: string
+          currency?: string
           funder_user_id?: string
           funding_path?: string
           id?: string
+          platform_fee?: number
           status?: string
+          stripe_checkout_session_id?: string | null
+          stripe_payment_intent_id?: string | null
         }
         Relationships: [
           {
