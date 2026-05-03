@@ -51,6 +51,7 @@ export default function MobileBuilderProfile() {
   const [committing, setCommitting] = useState(false);
   const [committed, setCommitted] = useState(false);
   const [commitCount, setCommitCount] = useState(0);
+  const [amount, setAmount] = useState<string>('1000');
 
   useEffect(() => {
     if (!id) return;
@@ -75,29 +76,21 @@ export default function MobileBuilderProfile() {
       }
       return;
     }
+    const amt = Number(amount);
+    if (!Number.isFinite(amt) || amt < 1000) {
+      toast({ title: 'Minimum is $1,000', description: 'Enter an amount of $1,000 or more.', variant: 'destructive' });
+      return;
+    }
     setCommitting(true);
-    const { error } = await supabase.from('funding_commitments').insert({
-      funder_user_id: user.id,
-      builder_application_id: id,
-      funding_path: selectedPath,
-      amount: 1000,
+    const { data, error } = await supabase.functions.invoke('create-funding-checkout', {
+      body: { builder_application_id: id, funding_path: selectedPath, amount: amt },
     });
     setCommitting(false);
-    if (error) {
-      toast({ title: 'Error', description: error.message, variant: 'destructive' });
-    } else {
-      // Notify the builder
-      if (builder) {
-        await supabase.from('notifications').insert({
-          user_email: builder.email,
-          title: '🎉 New funding commitment!',
-          message: `A funder has committed $1,000 to back you via ${PATHS.find(p => p.key === selectedPath)?.label}`,
-        });
-      }
-      setCommitted(true);
-      setCommitCount(c => c + 1);
-      toast({ title: '🎉 Funding committed!', description: `You backed ${builder?.name} via ${PATHS.find(p => p.key === selectedPath)?.label}` });
+    if (error || !data?.url) {
+      toast({ title: 'Checkout failed', description: error?.message || 'Could not start checkout.', variant: 'destructive' });
+      return;
     }
+    window.location.href = data.url as string;
   };
 
   if (loading) {
@@ -249,14 +242,32 @@ export default function MobileBuilderProfile() {
               </div>
 
               {selectedPath && (
-                <button
-                  onClick={commitFunding}
-                  disabled={committing}
-                  className="w-full py-3 rounded-xl gradient-primary text-primary-foreground font-semibold text-sm shadow-glow press disabled:opacity-50 flex items-center justify-center gap-2"
-                >
-                  {committing ? <Loader2 className="h-4 w-4 animate-spin" /> : <DollarSign className="h-4 w-4" />}
-                  {committing ? 'Committing...' : 'Commit $1,000'}
-                </button>
+                <div className="space-y-2 pt-2">
+                  <label className="text-xs font-semibold text-foreground">Amount (USD)</label>
+                  <div className="relative">
+                    <span className="absolute left-3 top-1/2 -translate-y-1/2 text-sm text-muted-foreground">$</span>
+                    <input
+                      type="number"
+                      min={1000}
+                      step={100}
+                      value={amount}
+                      onChange={(e) => setAmount(e.target.value)}
+                      className="w-full pl-7 pr-3 py-2.5 rounded-xl border border-border bg-card text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary"
+                      placeholder="1000"
+                    />
+                  </div>
+                  <p className="text-[11px] text-muted-foreground">
+                    Minimum $1,000 · 10% platform fee (${Math.max(0, Math.round(Number(amount || 0) * 0.1)).toLocaleString()}) added at checkout · authorized now, captured later.
+                  </p>
+                  <button
+                    onClick={commitFunding}
+                    disabled={committing}
+                    className="w-full py-3 rounded-xl gradient-primary text-primary-foreground font-semibold text-sm shadow-glow press disabled:opacity-50 flex items-center justify-center gap-2"
+                  >
+                    {committing ? <Loader2 className="h-4 w-4 animate-spin" /> : <DollarSign className="h-4 w-4" />}
+                    {committing ? 'Starting checkout…' : `Authorize $${(Number(amount) || 0).toLocaleString()}`}
+                  </button>
+                </div>
               )}
             </>
           )}
