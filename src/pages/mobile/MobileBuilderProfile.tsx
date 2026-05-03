@@ -51,6 +51,7 @@ export default function MobileBuilderProfile() {
   const [committing, setCommitting] = useState(false);
   const [committed, setCommitted] = useState(false);
   const [commitCount, setCommitCount] = useState(0);
+  const [amount, setAmount] = useState<string>('1000');
 
   useEffect(() => {
     if (!id) return;
@@ -75,29 +76,21 @@ export default function MobileBuilderProfile() {
       }
       return;
     }
+    const amt = Number(amount);
+    if (!Number.isFinite(amt) || amt < 1000) {
+      toast({ title: 'Minimum is $1,000', description: 'Enter an amount of $1,000 or more.', variant: 'destructive' });
+      return;
+    }
     setCommitting(true);
-    const { error } = await supabase.from('funding_commitments').insert({
-      funder_user_id: user.id,
-      builder_application_id: id,
-      funding_path: selectedPath,
-      amount: 1000,
+    const { data, error } = await supabase.functions.invoke('create-funding-checkout', {
+      body: { builder_application_id: id, funding_path: selectedPath, amount: amt },
     });
     setCommitting(false);
-    if (error) {
-      toast({ title: 'Error', description: error.message, variant: 'destructive' });
-    } else {
-      // Notify the builder
-      if (builder) {
-        await supabase.from('notifications').insert({
-          user_email: builder.email,
-          title: '🎉 New funding commitment!',
-          message: `A funder has committed $1,000 to back you via ${PATHS.find(p => p.key === selectedPath)?.label}`,
-        });
-      }
-      setCommitted(true);
-      setCommitCount(c => c + 1);
-      toast({ title: '🎉 Funding committed!', description: `You backed ${builder?.name} via ${PATHS.find(p => p.key === selectedPath)?.label}` });
+    if (error || !data?.url) {
+      toast({ title: 'Checkout failed', description: error?.message || 'Could not start checkout.', variant: 'destructive' });
+      return;
     }
+    window.location.href = data.url as string;
   };
 
   if (loading) {
