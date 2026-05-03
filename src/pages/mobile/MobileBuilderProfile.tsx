@@ -242,14 +242,32 @@ export default function MobileBuilderProfile() {
               </div>
 
               {selectedPath && (
-                <button
-                  onClick={commitFunding}
-                  disabled={committing}
-                  className="w-full py-3 rounded-xl gradient-primary text-primary-foreground font-semibold text-sm shadow-glow press disabled:opacity-50 flex items-center justify-center gap-2"
-                >
-                  {committing ? <Loader2 className="h-4 w-4 animate-spin" /> : <DollarSign className="h-4 w-4" />}
-                  {committing ? 'Committing...' : 'Commit $1,000'}
-                </button>
+                <div className="space-y-2 pt-2">
+                  <label className="text-xs font-semibold text-foreground">Amount (USD)</label>
+                  <div className="relative">
+                    <span className="absolute left-3 top-1/2 -translate-y-1/2 text-sm text-muted-foreground">$</span>
+                    <input
+                      type="number"
+                      min={1000}
+                      step={100}
+                      value={amount}
+                      onChange={(e) => setAmount(e.target.value)}
+                      className="w-full pl-7 pr-3 py-2.5 rounded-xl border border-border bg-card text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary"
+                      placeholder="1000"
+                    />
+                  </div>
+                  <p className="text-[11px] text-muted-foreground">
+                    Minimum $1,000 · 10% platform fee (${Math.max(0, Math.round(Number(amount || 0) * 0.1)).toLocaleString()}) added at checkout · authorized now, captured later.
+                  </p>
+                  <button
+                    onClick={commitFunding}
+                    disabled={committing}
+                    className="w-full py-3 rounded-xl gradient-primary text-primary-foreground font-semibold text-sm shadow-glow press disabled:opacity-50 flex items-center justify-center gap-2"
+                  >
+                    {committing ? <Loader2 className="h-4 w-4 animate-spin" /> : <DollarSign className="h-4 w-4" />}
+                    {committing ? 'Starting checkout…' : `Authorize $${(Number(amount) || 0).toLocaleString()}`}
+                  </button>
+                </div>
               )}
             </>
           )}
