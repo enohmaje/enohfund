@@ -5,7 +5,6 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { AuthProvider } from "@/hooks/useAuth";
 import { UserRoleProvider } from "@/hooks/useUserRole";
-
 // Mobile
 import MobileLayout from "./components/mobile/MobileLayout";
 import MobileHome from "./pages/mobile/MobileHome";
@@ -20,9 +19,22 @@ import MobileScoreboard from "./pages/mobile/MobileScoreboard";
 import MobileAIAssistant from "./pages/mobile/MobileAIAssistant";
 import MobileFunderDashboard from "./pages/mobile/MobileFunderDashboard";
 import MobileFunderOnboarding from "./pages/mobile/MobileFunderOnboarding";
+
+// Desktop
+import DesktopLayout from "./components/desktop/DesktopLayout";
+import DesktopGrants from "./pages/desktop/DesktopGrants";
+import DesktopBuilderProfile from "./pages/desktop/DesktopBuilderProfile";
+import DesktopBuilders from "./pages/desktop/DesktopBuilders";
+import DesktopApply from "./pages/desktop/DesktopApply";
+import DesktopAdmin from "./pages/desktop/DesktopAdmin";
+
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
+
+function RootRedirect() {
+  return <Navigate to={window.innerWidth < 768 ? "/m" : "/d"} replace />;
+}
 
 const App = () => (
   <QueryClientProvider client={queryClient}>
@@ -33,11 +45,12 @@ const App = () => (
           <Sonner />
           <BrowserRouter>
             <Routes>
-              {/* Redirect root to mobile */}
-              <Route path="/" element={<Navigate to="/m" replace />} />
+              {/* Responsive root redirect */}
+              <Route path="/" element={<RootRedirect />} />
 
-              {/* Auth */}
+              {/* Auth (shared) */}
               <Route path="/m/auth" element={<MobileAuth />} />
+              <Route path="/d/auth" element={<MobileAuth />} />
 
               {/* Mobile Routes */}
               <Route path="/m" element={<MobileLayout />}>
@@ -52,6 +65,22 @@ const App = () => (
                 <Route path="ai" element={<MobileAIAssistant />} />
                 <Route path="portfolio" element={<MobileFunderDashboard />} />
                 <Route path="funder-setup" element={<MobileFunderOnboarding />} />
+              </Route>
+
+              {/* Desktop Routes */}
+              <Route path="/d" element={<DesktopLayout />}>
+                <Route index element={<MobileHome />} />
+                <Route path="builders" element={<DesktopBuilders />} />
+                <Route path="builders/:id" element={<DesktopBuilderProfile />} />
+                <Route path="grants" element={<DesktopGrants />} />
+                <Route path="updates" element={<MobileUpdates />} />
+                <Route path="apply" element={<DesktopApply />} />
+                <Route path="profile" element={<MobileProfile />} />
+                <Route path="scoreboard" element={<MobileScoreboard />} />
+                <Route path="ai" element={<MobileAIAssistant />} />
+                <Route path="portfolio" element={<MobileFunderDashboard />} />
+                <Route path="funder-setup" element={<MobileFunderOnboarding />} />
+                <Route path="admin" element={<DesktopAdmin />} />
               </Route>
 
               <Route path="*" element={<NotFound />} />
