@@ -1,5 +1,5 @@
 import { NavLink, Outlet } from 'react-router-dom';
-import { Home, Users, Newspaper, FileEdit, User } from 'lucide-react';
+import { Home, Users, Newspaper, FileEdit, User, ClipboardList } from 'lucide-react';
 import { useUserRole } from '@/hooks/useUserRole';
 import NotificationBell from './NotificationBell';
 
@@ -7,7 +7,7 @@ const tabs = [
   { to: '/m', icon: Home, label: 'Home' },
   { to: '/m/builders', icon: Users, label: 'Builders' },
   { to: '/m/updates', icon: Newspaper, label: 'Updates' },
-  { to: '/m/apply', icon: FileEdit, label: 'Apply' },
+  { to: '/m/applications', icon: ClipboardList, label: 'My Grants' },
   { to: '/m/profile', icon: User, label: 'Profile' },
 ];
 
