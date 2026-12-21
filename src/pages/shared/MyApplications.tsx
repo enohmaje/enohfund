@@ -203,7 +203,7 @@ export default function MyApplications() {
           <FilePlus2 className="h-8 w-8 text-muted-foreground mx-auto" />
           <h2 className="font-semibold">Your pipeline starts here</h2>
           <p className="text-sm text-muted-foreground max-w-md mx-auto">Browse the opportunity library and save grants or accelerators you want to pursue. They will appear here for tracking.</p>
-          <Button asChild><Link to="/d/grants">Browse opportunities</Link></Button>
+          <Button asChild><Link to={`${base}/grants`}>Browse opportunities</Link></Button>
         </div>
       ) : null}
 
