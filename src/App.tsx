@@ -29,6 +29,7 @@ import DesktopApply from "./pages/desktop/DesktopApply";
 import DesktopAdmin from "./pages/desktop/DesktopAdmin";
 
 import NotFound from "./pages/NotFound";
+import InvestmentCase from "./pages/desktop/InvestmentCase";
 
 const queryClient = new QueryClient();
 
@@ -65,6 +66,7 @@ const App = () => (
                 <Route path="ai" element={<MobileAIAssistant />} />
                 <Route path="portfolio" element={<MobileFunderDashboard />} />
                 <Route path="funder-setup" element={<MobileFunderOnboarding />} />
+                <Route path="investment-case" element={<InvestmentCase />} />
               </Route>
 
               {/* Desktop Routes */}
@@ -81,6 +83,7 @@ const App = () => (
                 <Route path="portfolio" element={<MobileFunderDashboard />} />
                 <Route path="funder-setup" element={<MobileFunderOnboarding />} />
                 <Route path="admin" element={<DesktopAdmin />} />
+                <Route path="investment-case" element={<InvestmentCase />} />
               </Route>
 
               <Route path="*" element={<NotFound />} />
