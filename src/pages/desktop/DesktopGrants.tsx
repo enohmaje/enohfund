@@ -524,140 +524,51 @@ function GrantCard({
   saving: boolean;
   onSave: () => void;
 }) {
+  const [expanded, setExpanded] = useState(false);
   const deadlinePassed = grant.deadline ? isPast(new Date(grant.deadline)) : false;
   const deadlineSoon =
     !deadlinePassed &&
     grant.deadline
       ? new Date(grant.deadline).getTime() - Date.now() < 14 * 24 * 60 * 60 * 1000
       : false;
-
   const countries = grant.countries ?? [];
   const sectors = grant.sectors ?? [];
 
   return (
     <div className="group flex flex-col rounded-2xl border border-border bg-card hover:border-primary/30 hover:shadow-md transition-all duration-200 overflow-hidden">
-      {/* Card header */}
-      <div className="p-4 flex-1 space-y-3">
-        {/* Badges row */}
+      <button type="button" onClick={() => setExpanded((value) => !value)} aria-expanded={expanded}
+        className="w-full text-left p-4 flex-1 space-y-3 hover:bg-accent/20 transition-colors">
         <div className="flex items-center justify-between gap-2">
-          <span
-            className={cn(
-              'text-[10px] font-bold uppercase tracking-widest px-2 py-0.5 rounded-full border',
-              typeColor(grant.type),
-            )}
-          >
-            {grant.type}
-          </span>
-          {grant.is_verified && (
-            <span className="flex items-center gap-1 text-[10px] font-semibold text-primary">
-              <BadgeCheck className="h-3.5 w-3.5" />
-              Verified
-            </span>
-          )}
+          <span className={cn('text-[10px] font-bold uppercase tracking-widest px-2 py-0.5 rounded-full border', typeColor(grant.type))}>{grant.type}</span>
+          <div className="flex items-center gap-2">
+            {grant.is_verified && <span className="flex items-center gap-1 text-[10px] font-semibold text-primary"><BadgeCheck className="h-3.5 w-3.5" />Verified</span>}
+            <span className="text-xs text-primary font-semibold">{expanded ? 'Close details' : 'View details'} {expanded ? '−' : '+'}</span>
+          </div>
         </div>
-
-        {/* Name & org */}
         <div>
-          <h3 className="text-sm font-semibold text-foreground leading-snug line-clamp-2">
-            {grant.name}
-          </h3>
+          <h3 className="text-sm font-semibold text-foreground leading-snug line-clamp-2">{grant.name}</h3>
           <p className="text-xs text-muted-foreground mt-0.5 truncate">{grant.organization}</p>
         </div>
-
-        {/* Amount */}
         <p className="text-base font-bold text-foreground">{formatAmount(grant)}</p>
-
-        {/* Deadline */}
         <div className="flex items-center gap-1.5 text-xs">
-          {grant.is_rolling ? (
-            <span className="flex items-center gap-1 text-muted-foreground">
-              <Clock className="h-3 w-3" /> Rolling deadline
-            </span>
-          ) : grant.deadline ? (
-            <span
-              className={cn(
-                'flex items-center gap-1',
-                deadlinePassed
-                  ? 'text-muted-foreground line-through'
-                  : deadlineSoon
-                  ? 'text-amber-600 font-medium'
-                  : 'text-muted-foreground',
-              )}
-            >
-              <Calendar className="h-3 w-3 flex-shrink-0" />
-              {deadlinePassed
-                ? 'Closed'
-                : `${format(new Date(grant.deadline), 'MMM d, yyyy')} · ${formatDistanceToNow(new Date(grant.deadline), { addSuffix: true })}`}
-            </span>
-          ) : (
-            <span className="text-muted-foreground text-xs">No deadline</span>
-          )}
+          {grant.is_rolling ? <span className="flex items-center gap-1 text-muted-foreground"><Clock className="h-3 w-3" />Rolling deadline</span> :
+            grant.deadline ? <span className={cn('flex items-center gap-1', deadlinePassed ? 'text-muted-foreground line-through' : deadlineSoon ? 'text-amber-600 font-medium' : 'text-muted-foreground')}>
+              <Calendar className="h-3 w-3 flex-shrink-0" />{deadlinePassed ? 'Closed' : `${format(new Date(grant.deadline), 'MMM d, yyyy')} · ${formatDistanceToNow(new Date(grant.deadline), { addSuffix: true })}`}
+            </span> : <span className="text-muted-foreground">No deadline listed</span>}
         </div>
-
-        {/* Countries */}
-        {countries.length > 0 && (
-          <div className="flex items-start gap-1.5">
-            <MapPin className="h-3 w-3 text-muted-foreground mt-0.5 flex-shrink-0" />
-            <p className="text-xs text-muted-foreground leading-relaxed">
-              {countries.slice(0, 3).join(', ')}
-              {countries.length > 3 && ` +${countries.length - 3} more`}
-            </p>
-          </div>
-        )}
-
-        {/* Sectors */}
-        {sectors.length > 0 && (
-          <div className="flex items-start gap-1.5 flex-wrap">
-            <Tag className="h-3 w-3 text-muted-foreground mt-0.5 flex-shrink-0" />
-            <div className="flex flex-wrap gap-1">
-              {sectors.slice(0, 3).map((s) => (
-                <span
-                  key={s}
-                  className="text-[10px] font-medium bg-accent text-accent-foreground px-1.5 py-0.5 rounded-md"
-                >
-                  {s}
-                </span>
-              ))}
-              {sectors.length > 3 && (
-                <span className="text-[10px] text-muted-foreground">+{sectors.length - 3}</span>
-              )}
-            </div>
-          </div>
-        )}
-      </div>
-
-      {/* Card footer */}
+        {countries.length > 0 && <div className="flex items-start gap-1.5"><MapPin className="h-3 w-3 text-muted-foreground mt-0.5 flex-shrink-0" /><p className="text-xs text-muted-foreground leading-relaxed">{countries.slice(0, 3).join(', ')}{countries.length > 3 && ` +${countries.length - 3} more`}</p></div>}
+        {sectors.length > 0 && <div className="flex items-start gap-1.5 flex-wrap"><Tag className="h-3 w-3 text-muted-foreground mt-0.5 flex-shrink-0" /><div className="flex flex-wrap gap-1">{sectors.slice(0, 3).map((s) => <span key={s} className="text-[10px] font-medium bg-accent text-accent-foreground px-1.5 py-0.5 rounded-md">{s}</span>)}{sectors.length > 3 && <span className="text-[10px] text-muted-foreground">+${sectors.length - 3}</span>}</div></div>}
+      </button>
+      {expanded && <div className="px-4 py-3 border-t border-border/60 bg-muted/20 space-y-3">
+        <div><p className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground mb-1">About this opportunity</p><p className="text-sm leading-relaxed text-foreground/90">{grant.description || 'No description added yet.'}</p></div>
+        {grant.eligibility && <div><p className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground mb-1">Eligibility</p><p className="text-sm leading-relaxed text-foreground/90">{grant.eligibility}</p></div>}
+        {grant.deadline && <p className="text-sm"><strong>Deadline:</strong> {format(new Date(grant.deadline), 'MMMM d, yyyy')}{deadlinePassed ? ' (closed)' : ''}</p>}
+        <p className="text-xs text-muted-foreground">Check the official source for the latest requirements and dates before applying.</p>
+      </div>}
       <div className="px-4 py-3 border-t border-border/60 flex items-center justify-between gap-2 bg-card">
-        {grant.link ? (
-          <a
-            href={grant.link}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-1.5 text-xs font-bold text-primary hover:underline"
-          >
-            Apply <ArrowUpRight className="h-3.5 w-3.5" />
-          </a>
-        ) : (
-          <span className="text-xs text-muted-foreground">No link available</span>
-        )}
-
-        <button
-          onClick={onSave}
-          disabled={saving}
-          title={saved ? 'Remove from saved' : 'Save grant'}
-          className={cn(
-            'flex items-center gap-1.5 text-xs font-medium px-2.5 py-1.5 rounded-lg transition-all',
-            saved
-              ? 'bg-primary/10 text-primary hover:bg-primary/20'
-              : 'text-muted-foreground hover:bg-accent hover:text-accent-foreground',
-            saving && 'opacity-50 cursor-wait',
-          )}
-        >
-          {saved ? (
-            <><BookmarkCheck className="h-3.5 w-3.5" /> Saved</>
-          ) : (
-            <><Bookmark className="h-3.5 w-3.5" /> Save</>
-          )}
+        {grant.link ? <a href={grant.link} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 text-xs font-bold text-primary hover:underline">Official details / Apply <ArrowUpRight className="h-3.5 w-3.5" /></a> : <span className="text-xs text-muted-foreground">No link available</span>}
+        <button onClick={onSave} disabled={saving} title={saved ? 'Remove from saved' : 'Save grant'} className={cn('flex items-center gap-1.5 text-xs font-medium px-2.5 py-1.5 rounded-lg transition-all', saved ? 'bg-primary/10 text-primary hover:bg-primary/20' : 'text-muted-foreground hover:bg-accent hover:text-accent-foreground', saving && 'opacity-50 cursor-wait')}>
+          {saved ? <><BookmarkCheck className="h-3.5 w-3.5" />Saved</> : <><Bookmark className="h-3.5 w-3.5" />Save to tracker</>}
         </button>
       </div>
     </div>
