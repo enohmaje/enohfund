@@ -23,6 +23,7 @@ import MobileFunderOnboarding from "./pages/mobile/MobileFunderOnboarding";
 // Desktop
 import DesktopLayout from "./components/desktop/DesktopLayout";
 import DesktopGrants from "./pages/desktop/DesktopGrants";
+import GrantTracker from "./pages/desktop/GrantTracker";
 import DesktopBuilderProfile from "./pages/desktop/DesktopBuilderProfile";
 import DesktopBuilders from "./pages/desktop/DesktopBuilders";
 import DesktopApply from "./pages/desktop/DesktopApply";
@@ -75,6 +76,7 @@ const App = () => (
                 <Route path="builders" element={<DesktopBuilders />} />
                 <Route path="builders/:id" element={<DesktopBuilderProfile />} />
                 <Route path="grants" element={<DesktopGrants />} />
+                <Route path="grants/tracker" element={<GrantTracker />} />
                 <Route path="updates" element={<MobileUpdates />} />
                 <Route path="apply" element={<DesktopApply />} />
                 <Route path="profile" element={<MobileProfile />} />
