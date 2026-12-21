@@ -149,16 +149,21 @@ export default function DesktopGrants() {
     },
   });
 
-  // load existing saves for this user
+  // Load saved and applied records without allowing a save action to overwrite an application.
   useEffect(() => {
-    if (!user) return;
+    if (!user) {
+      setSavedIds(new Set());
+      setAppliedIds(new Set());
+      return;
+    }
     (supabase as any)
       .from('grant_applications')
-      .select('grant_id')
+      .select('grant_id,status')
       .eq('user_id', user.id)
-      .eq('status', 'saved')
-      .then(({ data }: { data: { grant_id: string }[] | null }) => {
-        if (data) setSavedIds(new Set(data.map((r) => r.grant_id)));
+      .then(({ data, error }: { data: { grant_id: string; status: string }[] | null; error: unknown }) => {
+        if (error || !data) return;
+        setSavedIds(new Set(data.filter((r) => r.status === 'saved').map((r) => r.grant_id)));
+        setAppliedIds(new Set(data.filter((r) => r.status !== 'saved').map((r) => r.grant_id)));
       });
   }, [user]);
 
@@ -233,7 +238,9 @@ export default function DesktopGrants() {
     }
     setSavingId(grant.id);
     try {
-      if (appliedIds.has(grant.id)) {\n        toast({ title: 'Already in your application tracker', description: 'Your existing application record has been kept.' });\n      } else if (savedIds.has(grant.id)) {
+      if (appliedIds.has(grant.id)) {
+        toast({ title: 'Already in your application tracker', description: 'Your existing application record has been kept.' });
+      } else if (savedIds.has(grant.id)) {
         await (supabase as any)
           .from('grant_applications')
           .delete()
