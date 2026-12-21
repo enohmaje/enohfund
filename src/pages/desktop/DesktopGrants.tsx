@@ -243,7 +243,7 @@ export default function DesktopGrants() {
       } else {
         const { error } = await (supabase as any)
           .from('grant_applications')
-          .insert({ grant_id: grant.id, user_id: user.id, status: 'saved' });
+          .upsert({ grant_id: grant.id, user_id: user.id, status: 'saved' }, { onConflict: 'user_id,grant_id', ignoreDuplicates: true });
         if (error) throw error;
         setSavedIds((prev) => new Set(prev).add(grant.id));
         toast({ title: 'Grant saved!', description: grant.name });
