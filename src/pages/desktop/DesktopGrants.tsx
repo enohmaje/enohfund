@@ -557,7 +557,7 @@ function GrantCard({
             </span> : <span className="text-muted-foreground">No deadline listed</span>}
         </div>
         {countries.length > 0 && <div className="flex items-start gap-1.5"><MapPin className="h-3 w-3 text-muted-foreground mt-0.5 flex-shrink-0" /><p className="text-xs text-muted-foreground leading-relaxed">{countries.slice(0, 3).join(', ')}{countries.length > 3 && ` +${countries.length - 3} more`}</p></div>}
-        {sectors.length > 0 && <div className="flex items-start gap-1.5 flex-wrap"><Tag className="h-3 w-3 text-muted-foreground mt-0.5 flex-shrink-0" /><div className="flex flex-wrap gap-1">{sectors.slice(0, 3).map((s) => <span key={s} className="text-[10px] font-medium bg-accent text-accent-foreground px-1.5 py-0.5 rounded-md">{s}</span>)}{sectors.length > 3 && <span className="text-[10px] text-muted-foreground">+${sectors.length - 3}</span>}</div></div>}
+        {sectors.length > 0 && <div className="flex items-start gap-1.5 flex-wrap"><Tag className="h-3 w-3 text-muted-foreground mt-0.5 flex-shrink-0" /><div className="flex flex-wrap gap-1">{sectors.slice(0, 3).map((s) => <span key={s} className="text-[10px] font-medium bg-accent text-accent-foreground px-1.5 py-0.5 rounded-md">{s}</span>)}{sectors.length > 3 && <span className="text-[10px] text-muted-foreground">+{sectors.length - 3}</span>}</div></div>}
       </button>
       {expanded && <div className="px-4 py-3 border-t border-border/60 bg-muted/20 space-y-3">
         <div><p className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground mb-1">About this opportunity</p><p className="text-sm leading-relaxed text-foreground/90">{grant.description || 'No description added yet.'}</p></div>
