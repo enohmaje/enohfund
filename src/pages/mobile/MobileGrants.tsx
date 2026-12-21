@@ -95,7 +95,7 @@ export default function MobileGrants() {
       } else {
         const { error } = await (supabase as any)
           .from('grant_applications')
-          .insert({ user_id: user.id, grant_id: grantId, status: 'saved' });
+          .upsert({ user_id: user.id, grant_id: grantId, status: 'saved' }, { onConflict: 'user_id,grant_id', ignoreDuplicates: true });
         if (error) throw error;
         setSavedIds((prev) => new Set(prev).add(grantId));
         toast({ title: 'Grant saved!', description: grantName });
