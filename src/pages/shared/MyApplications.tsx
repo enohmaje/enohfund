@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { CalendarDays, ExternalLink, FilePlus2, Search, Save, Clock3, CheckCircle2 } from 'lucide-react';
 import { format, isPast } from 'date-fns';
@@ -63,6 +63,8 @@ function amountLabel(g?: Application['grant']) {
 
 export default function MyApplications() {
   const { user } = useAuth();
+  const location = useLocation();
+  const base = location.pathname.startsWith('/m') ? '/m' : '/d';
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const [search, setSearch] = useState('');
@@ -155,7 +157,7 @@ export default function MyApplications() {
     <div className="mx-auto max-w-2xl px-6 py-16 text-center space-y-4">
       <h1 className="text-2xl font-display">My grant applications</h1>
       <p className="text-sm text-muted-foreground">Sign in to keep your opportunities, notes, deadlines and follow-ups private to your account.</p>
-      <Button asChild><Link to="/d/auth">Sign in</Link></Button>
+      <Button asChild><Link to={`${base}/auth`}>Sign in</Link></Button>
     </div>
   );
 
@@ -167,7 +169,7 @@ export default function MyApplications() {
           <h1 className="text-3xl font-display text-foreground mt-1">My grant applications</h1>
           <p className="text-sm text-muted-foreground mt-1">Move each opportunity from discovery to submission, follow-up and funding.</p>
         </div>
-        <Button asChild><Link to="/d/grants"><FilePlus2 className="h-4 w-4 mr-2" /> Find opportunities</Link></Button>
+        <Button asChild><Link to={`${base}/grants`}><FilePlus2 className="h-4 w-4 mr-2" /> Find opportunities</Link></Button>
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
