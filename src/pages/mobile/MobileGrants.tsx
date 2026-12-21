@@ -45,6 +45,7 @@ export default function MobileGrants() {
   const [activeType, setActiveType] = useState<string>('All');
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const [savedIds, setSavedIds] = useState<Set<string>>(new Set());
+  const [appliedIds, setAppliedIds] = useState<Set<string>>(new Set());
   const [savingId, setSavingId] = useState<string | null>(null);
   const [filterOpen, setFilterOpen] = useState(false);
 
@@ -85,7 +86,7 @@ export default function MobileGrants() {
     }
     setSavingId(grantId);
     try {
-      if (savedIds.has(grantId)) {
+      if (appliedIds.has(grantId)) {\n        toast({ title: 'Already in your application tracker', description: 'Your existing application record has been kept.' });\n      } else if (savedIds.has(grantId)) {
         await (supabase as any)
           .from('grant_applications')
           .delete()
@@ -274,7 +275,7 @@ export default function MobileGrants() {
               ? differenceInDays(new Date(grant.deadline), new Date())
               : null;
             const isSoon = daysLeft !== null && daysLeft <= 14;
-            const isSaved = savedIds.has(grant.id);
+            const isSaved = savedIds.has(grant.id) || appliedIds.has(grant.id);
             const isSaving = savingId === grant.id;
 
             return (
