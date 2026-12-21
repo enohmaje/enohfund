@@ -29,6 +29,7 @@ import DesktopApply from "./pages/desktop/DesktopApply";
 import DesktopAdmin from "./pages/desktop/DesktopAdmin";
 
 import NotFound from "./pages/NotFound";
+import MyApplications from "./pages/shared/MyApplications";
 
 const queryClient = new QueryClient();
 
@@ -60,6 +61,7 @@ const App = () => (
                 <Route path="grants" element={<MobileGrants />} />
                 <Route path="updates" element={<MobileUpdates />} />
                 <Route path="apply" element={<MobileApply />} />
+                <Route path="applications" element={<MyApplications />} />
                 <Route path="profile" element={<MobileProfile />} />
                 <Route path="scoreboard" element={<MobileScoreboard />} />
                 <Route path="ai" element={<MobileAIAssistant />} />
@@ -75,6 +77,7 @@ const App = () => (
                 <Route path="grants" element={<DesktopGrants />} />
                 <Route path="updates" element={<MobileUpdates />} />
                 <Route path="apply" element={<DesktopApply />} />
+                <Route path="applications" element={<MyApplications />} />
                 <Route path="profile" element={<MobileProfile />} />
                 <Route path="scoreboard" element={<MobileScoreboard />} />
                 <Route path="ai" element={<MobileAIAssistant />} />
