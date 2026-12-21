@@ -132,6 +132,7 @@ export default function DesktopGrants() {
 
   // save state
   const [savedIds, setSavedIds] = useState<Set<string>>(new Set());
+  const [appliedIds, setAppliedIds] = useState<Set<string>>(new Set());
   const [savingId, setSavingId] = useState<string | null>(null);
 
   // ── data ──────────────────────────────────────────────────
@@ -232,7 +233,7 @@ export default function DesktopGrants() {
     }
     setSavingId(grant.id);
     try {
-      if (savedIds.has(grant.id)) {
+      if (appliedIds.has(grant.id)) {\n        toast({ title: 'Already in your application tracker', description: 'Your existing application record has been kept.' });\n      } else if (savedIds.has(grant.id)) {
         await (supabase as any)
           .from('grant_applications')
           .delete()
@@ -498,7 +499,7 @@ export default function DesktopGrants() {
                 <GrantCard
                   key={grant.id}
                   grant={grant}
-                  saved={savedIds.has(grant.id)}
+                  saved={savedIds.has(grant.id) || appliedIds.has(grant.id)}
                   saving={savingId === grant.id}
                   onSave={() => toggleSave(grant)}
                 />
