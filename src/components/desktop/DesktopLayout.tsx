@@ -9,6 +9,7 @@ import {
   Bot,
   DollarSign,
   BarChart3,
+  Calculator,
   Settings,
   LogOut,
   ChevronRight,
@@ -27,6 +28,7 @@ const builderNav = [
   { to: '/d/updates', icon: Newspaper, label: 'Updates' },
   { to: '/d/scoreboard', icon: Trophy, label: 'Scoreboard' },
   { to: '/d/ai', icon: Bot, label: 'AI Assistant' },
+  { to: '/d/investment-case', icon: Calculator, label: 'Investment Case' },
   { to: '/d/profile', icon: User, label: 'Profile' },
 ];
 
