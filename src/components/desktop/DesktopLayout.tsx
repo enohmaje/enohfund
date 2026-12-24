@@ -1,18 +1,9 @@
+import { useState } from 'react';
 import { NavLink, Outlet, useNavigate } from 'react-router-dom';
 import {
-  Home,
-  Users,
-  Newspaper,
-  FileEdit,
-  User,
-  Trophy,
-  Bot,
-  DollarSign,
-  BarChart3,
-  Calculator,
-  Settings,
-  LogOut,
-  ChevronRight,
+  Home, Users, Newspaper, FileEdit, User, Trophy, Bot, DollarSign,
+  BarChart3, Calculator, Settings, LogOut, ChevronRight,
+  PanelLeftClose, PanelLeftOpen, Archive,
 } from 'lucide-react';
 import { useUserRole } from '@/hooks/useUserRole';
 import { useAuth } from '@/hooks/useAuth';
@@ -25,6 +16,7 @@ const builderNav = [
   { to: '/d/apply', icon: FileEdit, label: 'Apply' },
   { to: '/d/builders', icon: Users, label: 'Builders' },
   { to: '/d/grants', icon: DollarSign, label: 'Grants' },
+  { to: '/d/grants/tracker', icon: Archive, label: 'My Grant Tracker' },
   { to: '/d/updates', icon: Newspaper, label: 'Updates' },
   { to: '/d/scoreboard', icon: Trophy, label: 'Scoreboard' },
   { to: '/d/ai', icon: Bot, label: 'AI Assistant' },
@@ -47,6 +39,7 @@ export default function DesktopLayout() {
   const { user, signOut } = useAuth();
   const navigate = useNavigate();
   const nav = isBuilder ? builderNav : funderNav;
+  const [expanded, setExpanded] = useState(true);
 
   const handleSignOut = async () => {
     await signOut();
@@ -55,48 +48,54 @@ export default function DesktopLayout() {
 
   return (
     <div className="flex h-screen overflow-hidden bg-background">
-      {/* Sidebar */}
-      <aside className="w-64 flex-shrink-0 flex flex-col border-r border-border bg-[hsl(var(--sidebar-background))]">
-        {/* Logo */}
-        <div className="h-16 flex items-center justify-between px-5 border-b border-border/50">
+      <aside className={`${expanded ? 'w-64' : 'w-[4.5rem]'} flex-shrink-0 flex flex-col border-r border-border bg-[hsl(var(--sidebar-background))] transition-[width] duration-200 ease-in-out overflow-hidden`}>
+        <div className={`h-16 flex items-center ${expanded ? 'justify-between px-5' : 'justify-center px-2'} border-b border-border/50`}>
           <span className="font-display text-2xl tracking-tight text-foreground">
             enoh<span className="text-primary">.</span>
           </span>
-          <div className="flex items-center gap-1.5">
-            <NotificationBell />
-          </div>
+          {expanded && <div className="flex items-center gap-1.5"><NotificationBell /></div>}
         </div>
 
-        {/* Mode toggle */}
-        <div className="px-4 pt-4 pb-2">
+        <div className={`px-3 pt-3 ${expanded ? 'flex justify-end' : 'flex justify-center'}`}>
           <button
-            onClick={() => setMode(isBuilder ? 'funder' : 'builder')}
-            className="w-full flex items-center justify-between rounded-xl border border-border/50 bg-secondary/50 px-3.5 py-2.5 text-sm font-medium text-muted-foreground hover:bg-secondary transition-colors"
+            type="button"
+            onClick={() => setExpanded((value) => !value)}
+            aria-label={expanded ? 'Collapse navigation' : 'Expand navigation'}
+            aria-expanded={expanded}
+            className="h-9 w-9 inline-flex items-center justify-center rounded-lg text-muted-foreground hover:bg-accent hover:text-foreground transition-colors"
           >
-            <span>{isBuilder ? '🛠 Builder mode' : '💰 Funder mode'}</span>
-            <ChevronRight className="h-3.5 w-3.5 opacity-50" />
+            {expanded ? <PanelLeftClose className="h-4 w-4" /> : <PanelLeftOpen className="h-4 w-4" />}
           </button>
         </div>
 
-        {/* Nav links */}
-        <nav className="flex-1 overflow-y-auto px-3 py-2 space-y-0.5">
+        <div className={`px-3 pt-2 pb-2 ${expanded ? '' : 'flex justify-center'}`}>
+          <button
+            onClick={() => setMode(isBuilder ? 'funder' : 'builder')}
+            title={expanded ? undefined : (isBuilder ? 'Builder mode' : 'Funder mode')}
+            className={`w-full flex items-center ${expanded ? 'justify-between px-3.5' : 'justify-center px-2'} rounded-xl border border-border/50 bg-secondary/50 py-2.5 text-sm font-medium text-muted-foreground hover:bg-secondary transition-colors`}
+          >
+            {expanded ? <><span>{isBuilder ? '🛠 Builder mode' : '💰 Funder mode'}</span><ChevronRight className="h-3.5 w-3.5 opacity-50" /></> : <span>{isBuilder ? '🛠' : '💰'}</span>}
+          </button>
+        </div>
+
+        <nav className={`flex-1 overflow-y-auto ${expanded ? 'px-3' : 'px-2'} py-2 space-y-0.5`}>
           {nav.map(({ to, icon: Icon, label, end }) => (
             <NavLink
               key={to}
               to={to}
               end={end}
+              title={expanded ? undefined : label}
+              aria-label={label}
               className={({ isActive }) =>
-                `flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-all duration-150 ${
-                  isActive
-                    ? 'bg-primary/10 text-primary'
-                    : 'text-muted-foreground hover:bg-accent hover:text-accent-foreground'
+                `flex items-center ${expanded ? 'gap-3 px-3 justify-start' : 'justify-center px-2'} rounded-xl py-2.5 text-sm font-medium transition-all duration-150 ${
+                  isActive ? 'bg-primary/10 text-primary' : 'text-muted-foreground hover:bg-accent hover:text-accent-foreground'
                 }`
               }
             >
               {({ isActive }) => (
                 <>
                   <Icon className={`h-4.5 w-4.5 shrink-0 ${isActive ? 'text-primary' : ''}`} />
-                  {label}
+                  {expanded && <span className="truncate">{label}</span>}
                 </>
               )}
             </NavLink>
@@ -105,36 +104,35 @@ export default function DesktopLayout() {
 
         <Separator className="mx-4" />
 
-        {/* Bottom user section */}
-        <div className="p-4 space-y-2">
+        <div className={`${expanded ? 'p-4' : 'p-2'} space-y-2`}>
           {user ? (
             <>
-              <div className="rounded-xl bg-accent/50 px-3 py-2.5">
+              {expanded && <div className="rounded-xl bg-accent/50 px-3 py-2.5">
                 <p className="text-xs font-medium text-foreground truncate">{user.email}</p>
                 <p className="text-[11px] text-muted-foreground mt-0.5">Signed in</p>
-              </div>
+              </div>}
               <Button
                 variant="ghost"
                 size="sm"
-                className="w-full justify-start gap-2 text-muted-foreground hover:text-destructive"
+                title={expanded ? undefined : 'Sign out'}
+                className={`w-full ${expanded ? 'justify-start gap-2' : 'justify-center'} text-muted-foreground hover:text-destructive`}
                 onClick={handleSignOut}
               >
                 <LogOut className="h-4 w-4" />
-                Sign out
+                {expanded && 'Sign out'}
               </Button>
             </>
           ) : (
-            <NavLink to="/d/auth">
+            <NavLink to="/d/auth" title={expanded ? undefined : 'Sign in'}>
               <Button variant="outline" size="sm" className="w-full">
-                Sign in
+                {expanded ? 'Sign in' : <User className="h-4 w-4" />}
               </Button>
             </NavLink>
           )}
         </div>
       </aside>
 
-      {/* Main content */}
-      <main className="flex-1 overflow-y-auto">
+      <main className="flex-1 min-w-0 overflow-y-auto">
         <Outlet />
       </main>
     </div>

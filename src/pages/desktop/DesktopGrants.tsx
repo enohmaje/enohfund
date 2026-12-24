@@ -132,6 +132,7 @@ export default function DesktopGrants() {
 
   // save state
   const [savedIds, setSavedIds] = useState<Set<string>>(new Set());
+  const [appliedIds, setAppliedIds] = useState<Set<string>>(new Set());
   const [savingId, setSavingId] = useState<string | null>(null);
 
   // ── data ──────────────────────────────────────────────────
@@ -148,16 +149,21 @@ export default function DesktopGrants() {
     },
   });
 
-  // load existing saves for this user
+  // Load saved and applied records without allowing a save action to overwrite an application.
   useEffect(() => {
-    if (!user) return;
+    if (!user) {
+      setSavedIds(new Set());
+      setAppliedIds(new Set());
+      return;
+    }
     (supabase as any)
       .from('grant_applications')
-      .select('grant_id')
+      .select('grant_id,status')
       .eq('user_id', user.id)
-      .eq('status', 'saved')
-      .then(({ data }: { data: { grant_id: string }[] | null }) => {
-        if (data) setSavedIds(new Set(data.map((r) => r.grant_id)));
+      .then(({ data, error }: { data: { grant_id: string; status: string }[] | null; error: unknown }) => {
+        if (error || !data) return;
+        setSavedIds(new Set(data.filter((r) => r.status === 'saved').map((r) => r.grant_id)));
+        setAppliedIds(new Set(data.filter((r) => r.status !== 'saved').map((r) => r.grant_id)));
       });
   }, [user]);
 
@@ -232,7 +238,9 @@ export default function DesktopGrants() {
     }
     setSavingId(grant.id);
     try {
-      if (savedIds.has(grant.id)) {
+      if (appliedIds.has(grant.id)) {
+        toast({ title: 'Already in your application tracker', description: 'Your existing application record has been kept.' });
+      } else if (savedIds.has(grant.id)) {
         await (supabase as any)
           .from('grant_applications')
           .delete()
@@ -243,7 +251,7 @@ export default function DesktopGrants() {
       } else {
         const { error } = await (supabase as any)
           .from('grant_applications')
-          .insert({ grant_id: grant.id, user_id: user.id, status: 'saved' });
+          .upsert({ grant_id: grant.id, user_id: user.id, status: 'saved' }, { onConflict: 'user_id,grant_id', ignoreDuplicates: true });
         if (error) throw error;
         setSavedIds((prev) => new Set(prev).add(grant.id));
         toast({ title: 'Grant saved!', description: grant.name });
@@ -498,7 +506,7 @@ export default function DesktopGrants() {
                 <GrantCard
                   key={grant.id}
                   grant={grant}
-                  saved={savedIds.has(grant.id)}
+                  saved={savedIds.has(grant.id) || appliedIds.has(grant.id)}
                   saving={savingId === grant.id}
                   onSave={() => toggleSave(grant)}
                 />
